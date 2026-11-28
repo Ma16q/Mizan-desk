@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مِحْوَر" />
+  <title>مِحْوَر — مساحتك الشخصية</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Frosted Apple-Style Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="setView('home')">
+        <div class="brand-dot" id="brandDot">م</div>
+        <span class="brand-name" id="brandName">مِحْوَر</span>
+      </div>
+
+      <nav class="segmented-nav" id="desktopNav">
+        <button class="seg-btn active" data-view="home">الرئيسية</button>
+        <button class="seg-btn" data-view="plans">الأهداف والدراسة</button>
+        <button class="seg-btn" data-view="life">الحياة والمال</button>
+        <button class="seg-btn" data-view="sync">المزامنة</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="sync-badge" id="syncBadge" onclick="setView('sync')" title="حالة المزامنة">
+          <i class="dot"></i><span id="syncBadgeText">محلي</span>
+        </span>
+        <button class="circle-btn" id="quickAddTopBtn" title="إضافة سريعة (Ctrl+K)">+</button>
+        <button class="circle-btn" id="themeBtn" title="تبديل المظهر">◐</button>
+        <button class="circle-btn" id="profileBtn" title="الإعدادات الشخصية">☺</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Bento Canvas -->
+  <main class="container" id="appRoot"></main>
+
+  <!-- Mobile Bottom Tab Bar (iOS Frosted Glass) -->
+  <nav class="mobile-tabbar" id="mobileTabbar">
+    <button class="tab-btn active" data-view="home">
+      <span class="tab-ico">⌂</span><span>الرئيسية</span>
+    </button>
+    <button class="tab-btn" data-view="plans">
+      <span class="tab-ico">◎</span><span>الأهداف</span>
+    </button>
+    <button class="tab-btn" data-view="life">
+      <span class="tab-ico">♡</span><span>الحياة</span>
+    </button>
+    <button class="tab-btn" data-view="sync">
+      <span class="tab-ico">☁</span><span>المزامنة</span>
+    </button>
+  </nav>
+
+  <!-- Quick Capture Sheet/Modal -->
+  <div id="quickModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>إضافة سريعة</h3>
+        <button class="circle-btn sm" id="closeQuickModal">✕</button>
+      </div>
+      <form id="quickForm" class="stack">
+        <input id="qText" class="apple-input lg" placeholder="اكتب مهمة لليوم أو فكرة سريعة..." required />
+        <div class="row-2">
+          <select id="qType" class="apple-input">
+            <option value="task">مهمة لليوم</option>
+            <option value="idea">بنك الأفكار</option>
+          </select>
+          <select id="qEnergy" class="apple-input">
+            <option value="high">⚡ طاقة عالية</option>
+            <option value="medium" selected>🎯 تركيز متوسط</option>
+            <option value="low">🍃 خفيفة</option>
+          </select>
+        </div>
+        <button type="submit" class="apple-btn primary full">إضافة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>تخصيص مساحتك</h3>
+        <button class="circle-btn sm" id="closeProfileModal">✕</button>
+      </div>
+      <form id="profileForm" class="stack">
+        <label class="field"><span>الاسم</span><input id="pName" class="apple-input" required /></label>
+        <label class="field"><span>اسم التطبيق</span><input id="pAppName" class="apple-input" required /></label>
+        <label class="field"><span>التخصص أو التركيز الحالي</span><input id="pRole" class="apple-input" /></label>
+        <label class="field"><span>ساعات التركيز اليومية</span><input id="pHours" class="apple-input" type="number" min="1" max="16" step="0.5" /></label>
+        <button type="submit" class="apple-btn primary full">حفظ</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
