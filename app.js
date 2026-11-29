@@ -185,7 +185,7 @@ function syncChrome() {
   const appName = state.profile.appName || "مِحْوَر";
   document.getElementById("brandDot").textContent = appName.trim().charAt(0) || "م";
   document.getElementById("brandName").textContent = appName;
-  document.title = `${appName} — مساحتك الشخصية`;
+  document.title = `${appName} (Beta) — مساحتك الشخصية`;
 
   const badge = document.getElementById("syncBadge");
   const text = document.getElementById("syncBadgeText");
