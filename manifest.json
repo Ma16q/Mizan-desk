@@ -1,13 +1,13 @@
 {
-  "name": "مِحْوَر — نظامك الشخصي",
-  "short_name": "مِحْوَر",
-  "description": "مساحة شخصية هادئة ونظيفة لإدارة المهام، مؤقت التركيز، الأهداف، وجودة الحياة مع مزامنة سحابية.",
+  "name": "مكتب ميزان — Mizan Desk",
+  "short_name": "ميزان ديسك",
+  "description": "مساحة إنتاجية شخصية مستلهمة من التوازن بين الدراسة، المشاريع، جودة الحياة، والمال.",
   "start_url": "./index.html",
   "display": "standalone",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
   "orientation": "portrait-primary",
   "icons": [
     {

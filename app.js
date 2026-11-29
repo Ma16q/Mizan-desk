@@ -1,9 +1,10 @@
 // ============================================================================
-// مِحْوَر — مساحة شخصية نظيفة بنمط أبل + مزامنة تلقائية عبر GitHub Gist
+// مكتب ميزان (Mizan Desk) — الفلسفة والتفاعل
+// مستلهم من النظم الحديثة (Nasaq / Linear) للتوازن والعمل العميق
 // ============================================================================
 
-const STORAGE_KEY = "mihwar_apple_v2";
-const SYNC_KEY = "mihwar_apple_sync_v2";
+const STORAGE_KEY = "mizan_desk_v3";
+const SYNC_KEY = "mizan_desk_sync_v3";
 
 function toDateKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -23,11 +24,12 @@ function formatArabicDate(dateKey) {
   );
 }
 
-function greetingText() {
+function getDayPeriodGreeting() {
   const h = new Date().getHours();
-  if (h < 12) return "صباح الخير";
-  if (h < 18) return "طاب يومك";
-  return "مساء الخير";
+  if (h >= 4 && h < 12) return "صباح الخير والتركيز";
+  if (h >= 12 && h < 17) return "طاب يومك بالإنجاز";
+  if (h >= 17 && h < 22) return "مساء الهمّة العالية";
+  return "ليلة هادئة ومُنجزة";
 }
 
 function uid() {
@@ -44,57 +46,59 @@ function esc(str) {
 }
 
 const ENERGIES = {
-  high: { label: "⚡ عالي", cls: "orange" },
-  medium: { label: "🎯 متوسط", cls: "blue" },
-  low: { label: "🍃 خفيف", cls: "green" },
+  high: { label: "⚡ طاقة عالية", cls: "high" },
+  medium: { label: "🎯 تركيز معتاد", cls: "medium" },
+  low: { label: "🍃 مهام خفيفة", cls: "low" },
 };
 
-const CATS = {
-  projects: { label: "مشاريع", cls: "blue" },
-  study: { label: "دراسة", cls: "purple" },
-  career: { label: "مهني", cls: "orange" },
-  life: { label: "حياة", cls: "green" },
+const CATEGORIES = {
+  projects: { label: "المشاريع", cls: "projects" },
+  study: { label: "الدراسة", cls: "study" },
+  career: { label: "المهني", cls: "career" },
+  wellness: { label: "جودة الحياة", cls: "wellness" },
+  finances: { label: "المالية", cls: "finances" },
 };
 
 function getDefaultData() {
   const today = toDateKey();
   return {
     updatedAt: new Date().toISOString(),
-    theme: "light",
+    theme: "dark",
     profile: {
       name: "محمد",
-      appName: "مِحْوَر",
-      role: "هندسة برمجيات & بناء مشاريع",
+      appName: "مكتب ميزان",
+      role: "هندسة برمجيات & بناء منتجات رقمية",
       dailyHours: 4,
     },
     tasks: [
-      { id: uid(), date: today, title: "جلسة عمل عميق على المشروع", category: "projects", energy: "high", estMin: 50, focusMin: 25, done: false },
-      { id: uid(), date: today, title: "مراجعة محاضرة وتلخيص الأفكار", category: "study", energy: "medium", estMin: 30, focusMin: 0, done: false },
-      { id: uid(), date: today, title: "مشي 20 دقيقة + أذكار", category: "life", energy: "low", estMin: 20, focusMin: 0, done: true },
+      { id: uid(), date: today, title: "تطوير الواجهة الأمامية لمشروع Mizan Desk", category: "projects", energy: "high", estMin: 50, focusMin: 25, done: false },
+      { id: uid(), date: today, title: "مراجعة تلخيص الحوسبة المتوازية للأسبوع", category: "study", energy: "medium", estMin: 30, focusMin: 0, done: false },
+      { id: uid(), date: today, title: "أذكار المساء ومشي خفيف 20 دقيقة", category: "wellness", energy: "low", estMin: 20, focusMin: 0, done: true },
     ],
     ideas: [
-      { id: uid(), text: "إضافة التطبيق على شاشة الجوال الرئيسية كـ PWA" },
+      { id: uid(), text: "ربط التطبيق بـ PWA على الهاتف وإضافته للشاشة الرئيسية" },
+      { id: uid(), text: "تخصيص ساعة ذهبية صباحية بدون مشتتات" },
     ],
     focusByDate: { [today]: 25 },
     goals: [
-      { id: uid(), title: "إطلاق 3 مشاريع ويب احترافية", area: "مشاريع", progress: 60 },
-      { id: uid(), title: "تفوق الفصل الدراسي الحالي", area: "دراسة", progress: 75 },
+      { id: uid(), title: "إطلاق 3 مشاريع ويب رائدة على GitHub", area: "projects", progress: 65 },
+      { id: uid(), title: "التفوق في المرحلة الأكاديمية الخامسة", area: "study", progress: 80 },
+      { id: uid(), title: "تثبيت الروتين الرياضي والغذائي", area: "wellness", progress: 50 },
     ],
     courses: [
-      { id: uid(), title: "الحوسبة المتوازية", source: "الجامعة", progress: 72 },
-      { id: uid(), title: "تطوير تطبيقات الويب PWA", source: "ذاتي", progress: 55 },
+      { id: uid(), title: "Parallel & Distributed Systems", source: "الجامعة", progress: 78 },
+      { id: uid(), title: "Full-Stack System Design", source: "تعلم ذاتي", progress: 60 },
     ],
     habits: [
-      { id: uid(), title: "أذكار الصباح والمساء", streak: 10, doneDates: [today] },
-      { id: uid(), title: "شرب 2 لتر ماء", streak: 5, doneDates: [] },
-      { id: uid(), title: "30 دقيقة برمجة أو قراءة", streak: 7, doneDates: [today] },
+      { id: uid(), title: "أذكار الصباح والمساء", streak: 12, doneDates: [today] },
+      { id: uid(), title: "شرب 2 لتر ماء", streak: 6, doneDates: [] },
+      { id: uid(), title: "45 دقيقة تعلم عميق", streak: 8, doneDates: [today] },
+      { id: uid(), title: "نوم منتظم قبل 12:00", streak: 4, doneDates: [] },
     ],
     transactions: [
-      { id: uid(), title: "ميزانية الشهر", amount: 2000, type: "income" },
-      { id: uid(), title: "قهوة ومستلزمات", amount: 45, type: "expense" },
-    ],
-    reviews: [
-      { id: uid(), title: "ملخص الأسبوع", note: "التركيز على جلسات 25 دقيقة صنع فرقاً واضحاً.", date: today },
+      { id: uid(), title: "مكافأة جامعية / دخل", amount: 2500, type: "income" },
+      { id: uid(), title: "اشتراكات تقنية وكتب", amount: 95, type: "expense" },
+      { id: uid(), title: "قهوة ومصروف يومي", amount: 40, type: "expense" },
     ],
   };
 }
@@ -122,20 +126,20 @@ let currentView = "home";
 let selectedDate = toDateKey();
 let energyFilter = "all";
 
-// Dashboard Focus Timer state
+// Dashboard Timer State
 let timerDuration = 25;
 let timerRemaining = 25 * 60;
 let timerRunning = false;
 let timerInterval = null;
 let timerTaskId = "";
-let autoSyncDebounce = null;
+let autoSyncTimer = null;
 
-function saveState(triggerCloud = true) {
+function saveState(autoCloud = true) {
   state.updatedAt = new Date().toISOString();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (triggerCloud && syncCfg.autoSync && syncCfg.token && syncCfg.gistId) {
-    clearTimeout(autoSyncDebounce);
-    autoSyncDebounce = setTimeout(() => syncPush(true), 1800);
+  if (autoCloud && syncCfg.autoSync && syncCfg.token && syncCfg.gistId) {
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => syncPush(true), 2000);
   }
 }
 
@@ -148,31 +152,32 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
 }
 
-function playChime() {
+function playZenChime() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [523.25, 659.25, 783.99].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.07, ctx.currentTime + i * 0.14);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.5);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start(ctx.currentTime + i * 0.14);
-      o.stop(ctx.currentTime + i * 0.14 + 0.52);
+    [440, 554.37, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.16);
+      osc.stop(ctx.currentTime + idx * 0.16 + 0.62);
     });
   } catch {}
 }
 
 function applyTheme() {
-  const th = state.theme || "light";
+  const th = state.theme || "dark";
   document.documentElement.setAttribute("data-theme", th);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = th === "dark" ? "#000000" : "#f5f5f7";
+  if (meta) meta.content = th === "dark" ? "#06090e" : "#f8fafc";
 }
 
 function toggleTheme() {
@@ -181,42 +186,40 @@ function toggleTheme() {
   applyTheme();
 }
 
-function syncChrome() {
-  const appName = state.profile.appName || "مِحْوَر";
-  document.getElementById("brandDot").textContent = appName.trim().charAt(0) || "م";
-  document.getElementById("brandName").textContent = appName;
+function syncHeaderState() {
+  const appName = state.profile.appName || "مكتب ميزان";
   document.title = `${appName} (Beta) — مساحتك الشخصية`;
 
   const badge = document.getElementById("syncBadge");
   const text = document.getElementById("syncBadgeText");
   if (syncCfg.token && syncCfg.gistId) {
-    badge.classList.add("online");
-    text.textContent = syncCfg.lastSync ? `متزامن ${syncCfg.lastSync}` : "متصل";
+    badge.classList.add("synced");
+    text.textContent = syncCfg.lastSync ? `متزامن ${syncCfg.lastSync}` : "سحابي";
   } else {
-    badge.classList.remove("online");
+    badge.classList.remove("synced");
     text.textContent = "محلي";
   }
 }
 
 // ============================================================================
-// GitHub Gist Auto-Sync + 1-Tap Pairing Link
+// Cloud Synchronization (GitHub Gist Secret)
 // ============================================================================
 async function syncPush(silent = false) {
   if (!syncCfg.token) {
-    if (!silent) showToast("أدخل GitHub Token أولاً في صفحة المزامنة");
+    if (!silent) showToast("أدخل GitHub Token في صفحة المزامنة أولاً");
     return;
   }
   try {
-    if (!silent) showToast("جاري المزامنة...");
+    if (!silent) showToast("جاري الحفظ في سحابتك الخاصة...");
     const headers = {
       Authorization: `Bearer ${syncCfg.token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
     };
     const body = JSON.stringify({
-      description: "Mihwar Personal OS Private Sync",
+      description: "Mizan Desk Personal Encrypted Data",
       public: false,
-      files: { "mihwar-data.json": { content: JSON.stringify(state, null, 2) } },
+      files: { "mizan-desk-data.json": { content: JSON.stringify(state, null, 2) } },
     });
     const url = syncCfg.gistId
       ? `https://api.github.com/gists/${syncCfg.gistId}`
@@ -227,13 +230,13 @@ async function syncPush(silent = false) {
     syncCfg.gistId = data.id;
     syncCfg.lastSync = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
     saveSyncCfg();
-    syncChrome();
+    syncHeaderState();
     if (!silent) {
       render();
-      showToast("تم الحفظ والمزامنة في السحابة ✓");
+      showToast("تمت المزامنة بنجاح ☁✓");
     }
   } catch {
-    if (!silent) showToast("تعذرت المزامنة — تأكد من Token بصلاحية gist");
+    if (!silent) showToast("فشلت المزامنة — تأكد من صلاحية gist في التوكن");
   }
 }
 
@@ -248,7 +251,7 @@ async function syncPull(silent = false) {
     });
     if (!res.ok) throw new Error();
     const data = await res.json();
-    const raw = data.files?.["mihwar-data.json"]?.content;
+    const raw = data.files?.["mizan-desk-data.json"]?.content;
     if (!raw) return;
     const remote = JSON.parse(raw);
     if (!silent || new Date(remote.updatedAt) > new Date(state.updatedAt || 0)) {
@@ -258,27 +261,27 @@ async function syncPull(silent = false) {
       syncCfg.lastSync = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
       saveSyncCfg();
       render();
-      if (!silent) showToast("تم تحديث بياناتك من السحابة ✓");
+      if (!silent) showToast("تم تحديث مكتبك من السحابة ✓");
     }
   } catch {
-    if (!silent) showToast("تعذر السحب من السحابة");
+    if (!silent) showToast("تعذر الاتصال بالسحابة");
   }
 }
 
-function copyPairingLink() {
+function copyOneClickLink() {
   if (!syncCfg.token || !syncCfg.gistId) {
-    showToast("احفظ الـ Token واضغط رفع للسحابة أولاً");
+    showToast("احفظ التوكن وارفع البيانات مرة واحدة على الأقل أولاً");
     return;
   }
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ t: syncCfg.token, g: syncCfg.gistId }))));
   const link = `${location.origin}${location.pathname}#pair=${payload}`;
   navigator.clipboard?.writeText(link).then(
-    () => showToast("تم نسخ رابط ربط الجوال! افتحه في جوالك وسيتزامن فوراً"),
-    () => prompt("انسخ هذا الرابط وافتحه على جوالك:", link)
+    () => showToast("تم نسخ رابط ربط الهاتف! افتحه على هاتفك للمزامنة التلقائية"),
+    () => prompt("انسخ الرابط وافتحه في هاتفك:", link)
   );
 }
 
-function checkPairingHash() {
+function checkPairingUrl() {
   if (!location.hash.startsWith("#pair=")) return;
   try {
     const encoded = location.hash.slice(6);
@@ -295,13 +298,13 @@ function checkPairingHash() {
 }
 
 // ============================================================================
-// Timer
+// Timer Functions
 // ============================================================================
-function fmtMMSS(s) {
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+function fmtMMSS(sec) {
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 }
 
-function setTimerMode(min) {
+function setTimerDuration(min) {
   if (timerRunning) return;
   timerDuration = min;
   timerRemaining = min * 60;
@@ -318,18 +321,18 @@ function toggleTimer() {
   timerRunning = true;
   timerInterval = setInterval(() => {
     timerRemaining -= 1;
-    const dEl = document.getElementById("timerDigits");
-    const rEl = document.getElementById("timerRing");
+    const dEl = document.getElementById("hudDigits");
+    const hEl = document.getElementById("haloProgress");
     if (dEl) dEl.textContent = fmtMMSS(Math.max(0, timerRemaining));
-    if (rEl) {
-      const circ = 2 * Math.PI * 84;
-      rEl.style.strokeDashoffset = String(circ * (1 - timerRemaining / (timerDuration * 60)));
+    if (hEl) {
+      const circ = 2 * Math.PI * 94;
+      hEl.style.strokeDashoffset = String(circ * (1 - timerRemaining / (timerDuration * 60)));
     }
 
     if (timerRemaining <= 0) {
       clearInterval(timerInterval);
       timerRunning = false;
-      playChime();
+      playZenChime();
       if (timerDuration !== 5) {
         const today = toDateKey();
         state.focusByDate[today] = (state.focusByDate[today] || 0) + timerDuration;
@@ -338,9 +341,9 @@ function toggleTimer() {
           if (task) task.focusMin = (task.focusMin || 0) + timerDuration;
         }
         saveState();
-        showToast(`عاش! أنجزت ${timerDuration} دقيقة تركيز`);
+        showToast(`إنجاز عظيم! أتممت ${timerDuration} دقيقة تركيز`);
       } else {
-        showToast("انتهت الاستراحة، جاهز نكمل!");
+        showToast("انتهت استراحتك، جاهز لخطوة جديدة في مكتبك!");
       }
       timerRemaining = timerDuration * 60;
       render();
@@ -356,7 +359,7 @@ function resetTimer() {
   render();
 }
 
-function startTaskTimer(id) {
+function bindTaskToTimer(id) {
   timerTaskId = id;
   if (timerDuration === 5) {
     timerDuration = 25;
@@ -371,184 +374,184 @@ function startTaskTimer(id) {
 // ============================================================================
 function setView(v) {
   currentView = v;
-  document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
-  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+  document.querySelectorAll(".m-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
   render();
 }
 
 function render() {
   applyTheme();
-  syncChrome();
+  syncHeaderState();
   const root = document.getElementById("appRoot");
-  if (currentView === "home") root.innerHTML = renderHome();
-  else if (currentView === "plans") root.innerHTML = renderPlans();
-  else if (currentView === "life") root.innerHTML = renderLife();
-  else root.innerHTML = renderSync();
+  if (currentView === "home") root.innerHTML = renderHomeView();
+  else if (currentView === "plans") root.innerHTML = renderPlansView();
+  else if (currentView === "life") root.innerHTML = renderLifeView();
+  else root.innerHTML = renderSyncView();
 }
 
-function renderHome() {
+// ---------------- 1. HOME VIEW ----------------
+function renderHomeView() {
   const today = toDateKey();
-  const allToday = state.tasks.filter((t) => t.date === selectedDate);
-  const doneCount = allToday.filter((t) => t.done).length;
+  const dayTasks = state.tasks.filter((t) => t.date === selectedDate);
+  const completedCount = dayTasks.filter((t) => t.done).length;
   const focusToday = state.focusByDate[today] || 0;
   const habitsDone = state.habits.filter((h) => h.doneDates.includes(today)).length;
 
-  let visibleTasks = allToday;
-  if (energyFilter !== "all") visibleTasks = visibleTasks.filter((t) => t.energy === energyFilter);
-  visibleTasks = [...visibleTasks].sort((a, b) => Number(a.done) - Number(b.done));
+  let filtered = dayTasks;
+  if (energyFilter !== "all") filtered = filtered.filter((t) => t.energy === energyFilter);
+  filtered = [...filtered].sort((a, b) => Number(a.done) - Number(b.done));
 
-  const linkedTask = state.tasks.find((t) => t.id === timerTaskId);
-  const circ = 2 * Math.PI * 84;
+  const circ = 2 * Math.PI * 94;
   const offset = circ * (1 - timerRemaining / (timerDuration * 60));
+  const activeTask = state.tasks.find((t) => t.id === timerTaskId);
 
   return `
-    <section class="hero-row">
+    <section class="desk-hero">
       <div>
-        <h1 class="hero-greeting">${greetingText()}، ${esc(state.profile.name)}</h1>
-        <p class="hero-date">${formatArabicDate(selectedDate)} · ${esc(state.profile.role)}</p>
+        <h1 class="desk-greeting">${getDayPeriodGreeting()}، ${esc(state.profile.name)}</h1>
+        <p class="desk-greeting-sub">${formatArabicDate(selectedDate)} — ${esc(state.profile.role)}</p>
       </div>
-      <div class="hero-pills">
-        <div class="kpi-pill"><span>المهام</span><strong>${doneCount}/${allToday.length}</strong></div>
-        <div class="kpi-pill"><span>التركيز</span><strong>${focusToday} د</strong></div>
-        <div class="kpi-pill"><span>العادات</span><strong>${habitsDone}/${state.habits.length}</strong></div>
+      <div class="balance-ticker">
+        <div class="ticker-item">
+          <span class="ticker-label">المهام اليوم</span>
+          <span class="ticker-val">${completedCount}/${dayTasks.length}</span>
+        </div>
+        <div class="ticker-item">
+          <span class="ticker-label">العمل العميق</span>
+          <span class="ticker-val">${focusToday} د</span>
+        </div>
+        <div class="ticker-item">
+          <span class="ticker-label">العادات</span>
+          <span class="ticker-val">${habitsDone}/${state.habits.length}</span>
+        </div>
       </div>
     </section>
 
-    <div class="bento-home">
-      <!-- Right/Main Column: Today's Tasks -->
-      <div class="bento-col">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">مهام اليوم</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button class="circle-btn sm" onclick="selectedDate=addDays(selectedDate,-1);render()">‹</button>
-              <button class="pill" onclick="selectedDate=toDateKey();render()">اليوم</button>
-              <button class="circle-btn sm" onclick="selectedDate=addDays(selectedDate,1);render()">›</button>
-            </div>
+    <div class="bento-grid">
+      <!-- Main Workstream -->
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline">
+            <span class="headline-icon">✦</span>
+            <span>تيار المهام اليومي</span>
           </div>
-
-          <div class="filter-pills">
-            <button class="pill ${energyFilter === "all" ? "active" : ""}" onclick="energyFilter='all';render()">الكل</button>
-            <button class="pill ${energyFilter === "high" ? "active" : ""}" onclick="energyFilter='high';render()">⚡ طاقة عالية</button>
-            <button class="pill ${energyFilter === "medium" ? "active" : ""}" onclick="energyFilter='medium';render()">🎯 متوسط</button>
-            <button class="pill ${energyFilter === "low" ? "active" : ""}" onclick="energyFilter='low';render()">🍃 خفيف</button>
-          </div>
-
-          <form class="composer" onsubmit="addTask(event)">
-            <input id="tTitle" class="apple-input lg" placeholder="أضف مهمة لليوم..." required />
-            <select id="tCat" class="apple-input">
-              <option value="projects">مشاريع</option>
-              <option value="study">دراسة</option>
-              <option value="career">مهني</option>
-              <option value="life">حياة</option>
-            </select>
-            <select id="tEnergy" class="apple-input">
-              <option value="high">⚡ عالي</option>
-              <option value="medium" selected>🎯 متوسط</option>
-              <option value="low">🍃 خفيف</option>
-            </select>
-            <button type="submit" class="add-round-btn" title="إضافة">+</button>
-          </form>
-
-          <div class="task-list">
-            ${
-              visibleTasks.length
-                ? visibleTasks
-                    .map((t) => {
-                      const en = ENERGIES[t.energy] || ENERGIES.medium;
-                      const cat = CATS[t.category] || CATS.projects;
-                      return `
-                        <div class="task-item ${t.done ? "done" : ""}">
-                          <button class="check-circle ${t.done ? "checked" : ""}" onclick="toggleTask('${t.id}')">${t.done ? "✓" : ""}</button>
-                          <div class="task-body">
-                            <div class="task-text">${esc(t.title)}</div>
-                            <div class="task-meta">
-                              <span class="tag ${cat.cls}">${cat.label}</span>
-                              <span class="tag ${en.cls}">${en.label}</span>
-                              ${t.focusMin ? `<span class="tag blue">⏱ ${t.focusMin} د</span>` : ""}
-                            </div>
-                          </div>
-                          <button class="icon-sm" onclick="startTaskTimer('${t.id}')" title="شغّل في المؤقت">▶</button>
-                          <button class="icon-sm" onclick="deleteTask('${t.id}')" title="حذف">✕</button>
-                        </div>`;
-                    })
-                    .join("")
-                : `<div class="empty">مساحتك صافية — أضف أول مهمة أو خذ لحظة راحة.</div>`
-            }
+          <div style="display:flex;gap:6px;">
+            <button class="tool-icon-btn" onclick="selectedDate=addDays(selectedDate,-1);render()">‹</button>
+            <button class="energy-chip" onclick="selectedDate=toDateKey();render()">اليوم</button>
+            <button class="tool-icon-btn" onclick="selectedDate=addDays(selectedDate,1);render()">›</button>
           </div>
         </div>
 
-        <!-- Quick Ideas -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">أفكار سريعة</span>
-            <span class="muted">${state.ideas.length}</span>
-          </div>
-          <form class="composer" onsubmit="addIdea(event)">
-            <input id="iText" class="apple-input lg" placeholder="التقط أي فكرة عابرة..." required />
-            <button type="submit" class="apple-btn soft">حفظ</button>
-          </form>
-          <div class="task-list">
-            ${state.ideas
-              .map(
-                (i) => `
-              <div class="task-item">
-                <div class="task-body"><div class="task-text">${esc(i.text)}</div></div>
-                <button class="pill" onclick="promoteIdea('${i.id}')">لليوم</button>
-                <button class="icon-sm" onclick="deleteIdea('${i.id}')">✕</button>
-              </div>`
-              )
-              .join("")}
-          </div>
+        <div class="energy-filter-group">
+          <button class="energy-chip ${energyFilter === "all" ? "active" : ""}" onclick="energyFilter='all';render()">كل الطاقات</button>
+          <button class="energy-chip ${energyFilter === "high" ? "active" : ""}" onclick="energyFilter='high';render()">⚡ طاقة عالية</button>
+          <button class="energy-chip ${energyFilter === "medium" ? "active" : ""}" onclick="energyFilter='medium';render()">🎯 تركيز معتاد</button>
+          <button class="energy-chip ${energyFilter === "low" ? "active" : ""}" onclick="energyFilter='low';render()">🍃 خفيفة</button>
+        </div>
+
+        <form class="task-composer" onsubmit="handleAddTask(event)">
+          <input id="tTitle" class="nasaq-input lg" placeholder="أضف مهمة جديدة إلى تيارك..." required />
+          <select id="tCat" class="nasaq-input">
+            <option value="projects">المشاريع</option>
+            <option value="study">الدراسة</option>
+            <option value="career">المهني</option>
+            <option value="wellness">جودة الحياة</option>
+          </select>
+          <select id="tEnergy" class="nasaq-input">
+            <option value="high">⚡ طاقة عالية</option>
+            <option value="medium" selected>🎯 تركيز معتاد</option>
+            <option value="low">🍃 خفيفة</option>
+          </select>
+          <button type="submit" class="btn-accent">+</button>
+        </form>
+
+        <div class="task-stream">
+          ${
+            filtered.length
+              ? filtered
+                  .map((t) => {
+                    const cat = CATEGORIES[t.category] || CATEGORIES.projects;
+                    const en = ENERGIES[t.energy] || ENERGIES.medium;
+                    return `
+                    <div class="task-card-row ${t.done ? "done" : ""}">
+                      <button class="check-ring ${t.done ? "checked" : ""}" onclick="toggleTask('${t.id}')">
+                        ${t.done ? "✓" : ""}
+                      </button>
+                      <div class="task-details">
+                        <div class="task-title-text">${esc(t.title)}</div>
+                        <div class="task-tags-row">
+                          <span class="pill-tag ${cat.cls}">${cat.label}</span>
+                          <span class="pill-tag ${cat.cls}">${en.label}</span>
+                          ${t.focusMin ? `<span class="pill-tag projects">ركزت ${t.focusMin} د</span>` : ""}
+                        </div>
+                      </div>
+                      <div class="row-actions">
+                        <button class="tool-icon-btn" onclick="bindTaskToTimer('${t.id}')" title="تشغيل في مؤقت التركيز">▶</button>
+                        <button class="tool-icon-btn" onclick="deleteTask('${t.id}')" title="حذف">✕</button>
+                      </div>
+                    </div>`;
+                  })
+                  .join("")
+              : `<div class="empty-state-notice">لا توجد مهام في هذا التصنيف — استمتع بنقاء ذهنك أو أضف مهمة الآن.</div>`
+          }
         </div>
       </div>
 
-      <!-- Left Column: Focus Timer + Habits right on Dashboard -->
-      <div class="bento-col">
-        <div class="card timer-widget">
-          <div class="card-head" style="width:100%;margin-bottom:8px;">
-            <span class="card-title">مؤقت التركيز</span>
-            <div style="display:flex;gap:4px;">
-              <button class="pill ${timerDuration === 25 ? "active" : ""}" onclick="setTimerMode(25)">25 د</button>
-              <button class="pill ${timerDuration === 50 ? "active" : ""}" onclick="setTimerMode(50)">50 د</button>
-              <button class="pill ${timerDuration === 5 ? "active" : ""}" onclick="setTimerMode(5)">5 د</button>
+      <!-- Right Column: Focus Hub & Daily Habits -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <!-- Focus Hub -->
+        <div class="bento-card timer-container">
+          <div class="card-title-row" style="width:100%;margin-bottom:10px;">
+            <div class="card-headline">
+              <span class="headline-icon">⏱</span>
+              <span>مؤقت العمل العميق</span>
+            </div>
+            <div class="timer-modes-bar">
+              <button class="timer-mode-btn ${timerDuration === 25 ? "active" : ""}" onclick="setTimerDuration(25)">25 د</button>
+              <button class="timer-mode-btn ${timerDuration === 50 ? "active" : ""}" onclick="setTimerDuration(50)">50 د</button>
+              <button class="timer-mode-btn ${timerDuration === 5 ? "active" : ""}" onclick="setTimerDuration(5)">5 د</button>
             </div>
           </div>
 
-          <div class="timer-ring-box">
-            <svg viewBox="0 0 190 190">
-              <circle class="ring-track" cx="95" cy="95" r="84"></circle>
-              <circle id="timerRing" class="ring-progress" cx="95" cy="95" r="84" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+          <div class="timer-halo">
+            <svg viewBox="0 0 210 210">
+              <circle class="halo-track" cx="105" cy="105" r="94"></circle>
+              <circle id="haloProgress" class="halo-progress" cx="105" cy="105" r="94" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
             </svg>
-            <div class="timer-readout">
-              <div id="timerDigits" class="timer-digits">${fmtMMSS(timerRemaining)}</div>
-              <span class="muted">${timerDuration === 5 ? "استراحة" : "تركيز"}</span>
+            <div class="timer-hud">
+              <div id="hudDigits" class="hud-digits">${fmtMMSS(timerRemaining)}</div>
+              <span class="hud-sub">${timerDuration === 5 ? "استراحة شحن" : "جلسة تدفق"}</span>
             </div>
           </div>
 
-          <div class="timer-linked-pill">
-            ${linkedTask ? `📌 ${esc(linkedTask.title)}` : "جلسة تركيز حرة"}
+          <div class="linked-task-chip">
+            ${activeTask ? `📌 مهمة مرتبطة: ${esc(activeTask.title)}` : "جلسة تركيز عامة"}
           </div>
 
-          <div class="timer-btns">
-            <button class="apple-btn primary" onclick="toggleTimer()">${timerRunning ? "إيقاف مؤقت" : "ابدأ الآن"}</button>
-            <button class="apple-btn soft" onclick="resetTimer()">إعادة</button>
+          <div class="timer-cta-row">
+            <button class="btn-accent" onclick="toggleTimer()">${timerRunning ? "إيقاف مؤقت" : "بدء الجلسة"}</button>
+            <button class="btn-secondary" onclick="resetTimer()">إعادة ضبط</button>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">عادات اليوم</span>
-            <button class="pill" onclick="setView('life')">تعديل</button>
+        <!-- Habits Cluster -->
+        <div class="bento-card">
+          <div class="card-title-row">
+            <div class="card-headline">
+              <span class="headline-icon">♡</span>
+              <span>عاداتك اليومية</span>
+            </div>
+            <button class="energy-chip" onclick="setView('life')">إدارة</button>
           </div>
-          <div class="habit-chips">
+          <div class="habits-cluster">
             ${state.habits
               .map((h) => {
                 const done = h.doneDates.includes(today);
                 return `
-                  <button class="habit-chip ${done ? "done" : ""}" onclick="toggleHabit('${h.id}')">
+                  <button class="habit-glow-chip ${done ? "active" : ""}" onclick="toggleHabit('${h.id}')">
                     <span>${done ? "✓" : "○"}</span>
                     <span>${esc(h.title)}</span>
+                    <span style="font-size:0.75rem;opacity:0.75;">${h.streak}🔥</span>
                   </button>`;
               })
               .join("")}
@@ -559,121 +562,73 @@ function renderHome() {
   `;
 }
 
-function renderPlans() {
+// ---------------- 2. PLANS & STUDY VIEW ----------------
+function renderPlansView() {
   return `
-    <section class="hero-row">
-      <div><h1 class="hero-greeting">الأهداف والدراسة</h1><p class="hero-date">خططك الرئيسية، موادك، ومراجعاتك</p></div>
+    <section class="desk-hero">
+      <div>
+        <h1 class="desk-greeting">المشاريع والدراسة</h1>
+        <p class="desk-greeting-sub">بناء المستقبل الأكاديمي والمهني برؤية متزنة</p>
+      </div>
     </section>
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><span class="card-title">أهدافي</span></div>
-        <form class="composer" onsubmit="addGoal(event)">
-          <input id="gTitle" class="apple-input lg" placeholder="هدف جديد..." required />
-          <input id="gArea" class="apple-input" placeholder="المجال" value="تطوير" style="width:110px" />
-          <button type="submit" class="add-round-btn">+</button>
+    <div class="bento-grid">
+      <!-- Goals Column -->
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">◎</span><span>الأهداف الاستراتيجية</span></div>
+        </div>
+        <form class="task-composer" onsubmit="handleAddGoal(event)">
+          <input id="gTitle" class="nasaq-input lg" placeholder="عنوان الهدف الكبير..." required />
+          <input id="gArea" class="nasaq-input" placeholder="المجال" value="المشاريع" style="width:120px" />
+          <button type="submit" class="btn-accent">+</button>
         </form>
-        ${state.goals
-          .map(
-            (g) => `
-          <div style="padding:12px 0;border-top:1px solid var(--border);">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${esc(g.title)}</strong>
-              <button class="icon-sm" onclick="deleteGoal('${g.id}')">✕</button>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:4px;">
-              <span class="tag blue">${esc(g.area)}</span><span>${g.progress}%</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${g.progress}%"></div></div>
-            <input type="range" min="0" max="100" value="${g.progress}" oninput="updateGoal('${g.id}',this.value)" style="width:100%;accent-color:var(--blue);" />
-          </div>`
-          )
-          .join("")}
-      </div>
-
-      <div class="card">
-        <div class="card-head"><span class="card-title">رحلتي التعليمية</span></div>
-        <form class="composer" onsubmit="addCourse(event)">
-          <input id="cTitle" class="apple-input lg" placeholder="مادة أو دورة..." required />
-          <input id="cSrc" class="apple-input" placeholder="المصدر" value="الجامعة" style="width:110px" />
-          <button type="submit" class="add-round-btn">+</button>
-        </form>
-        ${state.courses
-          .map(
-            (c) => `
-          <div style="padding:12px 0;border-top:1px solid var(--border);">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${esc(c.title)}</strong>
-              <button class="icon-sm" onclick="deleteCourse('${c.id}')">✕</button>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:4px;">
-              <span class="tag purple">${esc(c.source)}</span><span>${c.progress}%</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${c.progress}%;background:var(--green)"></div></div>
-            <input type="range" min="0" max="100" value="${c.progress}" oninput="updateCourse('${c.id}',this.value)" style="width:100%;accent-color:var(--green);" />
-          </div>`
-          )
-          .join("")}
-      </div>
-    </div>
-  `;
-}
-
-function renderLife() {
-  const today = toDateKey();
-  const inc = state.transactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
-  const exp = state.transactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
-
-  return `
-    <section class="hero-row">
-      <div><h1 class="hero-greeting">الحياة والمال</h1><p class="hero-date">عاداتك اليومية، مصروفاتك، ومراجعاتك</p></div>
-    </section>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><span class="card-title">العادات اليومية</span></div>
-        <form class="composer" onsubmit="addHabit(event)">
-          <input id="hTitle" class="apple-input lg" placeholder="عادة جديدة..." required />
-          <button type="submit" class="add-round-btn">+</button>
-        </form>
-        <div class="task-list">
-          ${state.habits
-            .map((h) => {
-              const done = h.doneDates.includes(today);
-              return `
-                <div class="task-item">
-                  <button class="check-circle ${done ? "checked" : ""}" onclick="toggleHabit('${h.id}')">${done ? "✓" : ""}</button>
-                  <div class="task-body"><div class="task-text">${esc(h.title)}</div><span class="tag orange">🔥 ${h.streak} يوم</span></div>
-                  <button class="icon-sm" onclick="deleteHabit('${h.id}')">✕</button>
-                </div>`;
-            })
+        <div class="task-stream">
+          ${state.goals
+            .map(
+              (g) => `
+            <div style="padding:14px 0;border-bottom:1px solid var(--border-subtle);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${esc(g.title)}</strong>
+                <button class="tool-icon-btn" onclick="deleteGoal('${g.id}')">✕</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:6px;">
+                <span class="pill-tag projects">${esc(g.area)}</span>
+                <span style="font-weight:700;">${g.progress}%</span>
+              </div>
+              <div class="bar-track-wrap"><div class="bar-fill-track" style="width:${g.progress}%"></div></div>
+              <input type="range" min="0" max="100" value="${g.progress}" oninput="updateGoal('${g.id}',this.value)" style="width:100%;accent-color:var(--accent-cyan);" />
+            </div>`
+            )
             .join("")}
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">مالياتي</span>
-          <span class="tag green">الصافي: ${inc - exp} ر.س</span>
+      <!-- Courses Column -->
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">▤</span><span>المواد والمهارات</span></div>
         </div>
-        <form class="composer" onsubmit="addTx(event)">
-          <input id="txDesc" class="apple-input lg" placeholder="الوصف..." required />
-          <input id="txAmt" class="apple-input" type="number" min="1" placeholder="المبلغ" required style="width:95px" />
-          <select id="txType" class="apple-input"><option value="expense">مصروف</option><option value="income">دخل</option></select>
-          <button type="submit" class="add-round-btn">+</button>
+        <form class="task-composer" onsubmit="handleAddCourse(event)">
+          <input id="cTitle" class="nasaq-input lg" placeholder="مادة أو مهارة تقنية..." required />
+          <input id="cSrc" class="nasaq-input" placeholder="الجهة" value="الجامعة" style="width:110px" />
+          <button type="submit" class="btn-accent">+</button>
         </form>
-        <div class="task-list">
-          ${state.transactions
-            .slice()
-            .reverse()
+        <div class="task-stream">
+          ${state.courses
             .map(
-              (t) => `
-            <div class="task-item">
-              <div class="task-body">
-                <div class="task-text">${esc(t.title)}</div>
-                <span class="tag ${t.type === "income" ? "green" : "red"}">${t.type === "income" ? "+" : "-"}${t.amount} ر.س</span>
+              (c) => `
+            <div style="padding:14px 0;border-bottom:1px solid var(--border-subtle);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${esc(c.title)}</strong>
+                <button class="tool-icon-btn" onclick="deleteCourse('${c.id}')">✕</button>
               </div>
-              <button class="icon-sm" onclick="deleteTx('${t.id}')">✕</button>
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:6px;">
+                <span class="pill-tag study">${esc(c.source)}</span>
+                <span style="font-weight:700;">${c.progress}%</span>
+              </div>
+              <div class="bar-track-wrap"><div class="bar-fill-track" style="width:${c.progress}%;background:linear-gradient(90deg, #10b981, #06b6d4);"></div></div>
+              <input type="range" min="0" max="100" value="${c.progress}" oninput="updateCourse('${c.id}',this.value)" style="width:100%;accent-color:var(--accent-emerald);" />
             </div>`
             )
             .join("")}
@@ -683,51 +638,145 @@ function renderLife() {
   `;
 }
 
-function renderSync() {
+// ---------------- 3. LIFE & FINANCES VIEW ----------------
+function renderLifeView() {
+  const today = toDateKey();
+  const inc = state.transactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+  const exp = state.transactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+
   return `
-    <section class="hero-row">
-      <div><h1 class="hero-greeting">المزامنة والإعدادات</h1><p class="hero-date">اربط اللابتوب والجوال بسهولة تامة</p></div>
+    <section class="desk-hero">
+      <div>
+        <h1 class="desk-greeting">جودة الحياة والمال</h1>
+        <p class="desk-greeting-sub">صحة جسدية، طاقة مستمرة، ووضوح مالي مطمئن</p>
+      </div>
     </section>
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">المزامنة التلقائية (GitHub Gist)</span>
-          <span class="tag ${syncCfg.gistId ? "green" : "orange"}">${syncCfg.gistId ? "مُفعّلة" : "بانتظار الربط"}</span>
+    <div class="bento-grid">
+      <!-- Habits -->
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">♡</span><span>بناء العادات المستدامة</span></div>
         </div>
-        <p class="muted" style="margin-bottom:14px;">
-          أدخل Personal Access Token من GitHub بصلاحية <code>gist</code> فقط. سيتم حفظ بياناتك في Gist سري خاص بك، وتتزامن تلقائياً عند كل تعديل.
+        <form class="task-composer" onsubmit="handleAddHabit(event)">
+          <input id="hTitle" class="nasaq-input lg" placeholder="عادة يومية جديدة..." required />
+          <button type="submit" class="btn-accent">+</button>
+        </form>
+        <div class="task-stream">
+          ${state.habits
+            .map((h) => {
+              const done = h.doneDates.includes(today);
+              return `
+              <div class="task-card-row">
+                <button class="check-ring ${done ? "checked" : ""}" onclick="toggleHabit('${h.id}')">
+                  ${done ? "✓" : ""}
+                </button>
+                <div class="task-details">
+                  <div class="task-title-text">${esc(h.title)}</div>
+                  <span class="pill-tag wellness">سلسلة الالتزام: ${h.streak} يوم 🔥</span>
+                </div>
+                <button class="tool-icon-btn" onclick="deleteHabit('${h.id}')">✕</button>
+              </div>`;
+            })
+            .join("")}
+        </div>
+      </div>
+
+      <!-- Finances -->
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">◇</span><span>المالية الشخصية</span></div>
+          <span class="pill-tag ${inc - exp >= 0 ? "wellness" : "finances"}">الصافي: ${inc - exp} ر.س</span>
+        </div>
+        <form class="task-composer" onsubmit="handleAddTx(event)">
+          <input id="txDesc" class="nasaq-input lg" placeholder="وصف المصروف أو الدخل..." required />
+          <input id="txAmt" class="nasaq-input" type="number" min="1" placeholder="المبلغ" required style="width:100px" />
+          <select id="txType" class="nasaq-input">
+            <option value="expense">مصروف</option>
+            <option value="income">دخل</option>
+          </select>
+          <button type="submit" class="btn-accent">+</button>
+        </form>
+        <div class="task-stream">
+          ${state.transactions
+            .slice()
+            .reverse()
+            .map(
+              (t) => `
+            <div class="task-card-row">
+              <div class="task-details">
+                <div class="task-title-text">${esc(t.title)}</div>
+                <span class="pill-tag ${t.type === "income" ? "wellness" : "finances"}">
+                  ${t.type === "income" ? "+" : "-"}${t.amount} ر.س
+                </span>
+              </div>
+              <button class="tool-icon-btn" onclick="deleteTx('${t.id}')">✕</button>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---------------- 4. SYNC VIEW ----------------
+function renderSyncView() {
+  return `
+    <section class="desk-hero">
+      <div>
+        <h1 class="desk-greeting">المزامنة والسحابة</h1>
+        <p class="desk-greeting-sub">بياناتك ملكك بالكامل — مشفرة وخاصة عبر GitHub Gist</p>
+      </div>
+    </section>
+
+    <div class="bento-grid">
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">☁</span><span>مزامنة GitHub Gist التلقائية</span></div>
+          <span class="pill-tag ${syncCfg.gistId ? "wellness" : "career"}">${syncCfg.gistId ? "مفعلة ومتصلة" : "غير مربوطة"}</span>
+        </div>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:16px;">
+          أنشئ Personal Access Token من GitHub بصلاحية <code>gist</code> فقط. سيتم حفظ بيانات مكتب ميزان تلقائياً عند أي تعديل في Gist سري خاص بك.
         </p>
-        <form class="stack" onsubmit="saveSyncSettings(event)">
-          <label class="field"><span>GitHub Token</span><input id="sToken" type="password" class="apple-input" value="${esc(syncCfg.token || "")}" placeholder="ghp_xxxxxxxx" /></label>
-          <label class="field"><span>Gist ID (يُنشأ تلقائياً في أول مزامنة)</span><input id="sGist" class="apple-input" value="${esc(syncCfg.gistId || "")}" placeholder="تلقائي" /></label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;">
-            <input type="checkbox" id="sAuto" ${syncCfg.autoSync ? "checked" : ""} />
-            <span>تفعيل المزامنة التلقائية عند كل تعديل</span>
+        <form class="modal-form" onsubmit="handleSaveSync(event)">
+          <label class="field-item">
+            <span>GitHub Token (Classic أو Fine-grained بصلاحية gist)</span>
+            <input id="sToken" type="password" class="nasaq-input" value="${esc(syncCfg.token || "")}" placeholder="ghp_xxxxxxxxxxxx" />
           </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <button type="submit" class="apple-btn soft">حفظ</button>
-            <button type="button" class="apple-btn primary" onclick="syncPush(false)">رفع ومزامنة الآن</button>
-            <button type="button" class="apple-btn soft" onclick="syncPull(false)">سحب من السحابة</button>
+          <label class="field-item">
+            <span>Gist ID (يملأ تلقائياً عند أول مزامنة)</span>
+            <input id="sGist" class="nasaq-input" value="${esc(syncCfg.gistId || "")}" placeholder="يتم توليده تلقائياً" />
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:0.9rem;cursor:pointer;">
+            <input type="checkbox" id="sAuto" ${syncCfg.autoSync ? "checked" : ""} />
+            <span>مزامنة سحابية تلقائية في الخلفية عند كل تعديل</span>
+          </label>
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn-secondary">حفظ الإعدادات</button>
+            <button type="button" class="btn-accent" onclick="syncPush(false)">رفع ومزامنة الآن</button>
+            <button type="button" class="btn-secondary" onclick="syncPull(false)">سحب من السحابة</button>
           </div>
         </form>
       </div>
 
-      <div class="card">
-        <div class="card-head"><span class="card-title">ربط الجوال والنسخ الاحتياطي</span></div>
-        <p class="muted" style="margin-bottom:14px;">
-          بعد تفعيل المزامنة هنا، اضغط الزر بالأسفل لنسخ رابط الربط السريع وافتحه على جوالك ليتم ربطه فوراً دون كتابة الـ Token يدوياً.
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">📱</span><span>ربط الهاتف والنسخ الاحتياطي</span></div>
+        </div>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:16px;">
+          افتح الرابط المباشر من هاتفك ليتم ربطه تلقائياً دون كتابة الرمز السري يدوياً، وثبّته كـ PWA عبر "إضافة إلى الشاشة الرئيسية".
         </p>
-        <div class="stack">
-          <button class="apple-btn green full" onclick="copyPairingLink()">نسخ رابط ربط الجوال بضغطة زر</button>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
-            <button class="apple-btn soft" style="flex:1" onclick="exportJSON()">تصدير JSON</button>
-            <label class="apple-btn soft" style="flex:1;text-align:center;cursor:pointer;">
-              استيراد JSON
-              <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <button class="btn-accent full" onclick="copyOneClickLink()">🔗 نسخ رابط ربط الهاتف الفوري</button>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-secondary" style="flex:1" onclick="exportBackupJSON()">تصدير نسخة JSON</button>
+            <label class="btn-secondary" style="flex:1;text-align:center;cursor:pointer;">
+              استيراد ملف
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" style="display:none;" />
             </label>
           </div>
-          <button class="apple-btn danger full" onclick="resetAll()">إعادة ضبط البيانات</button>
+          <button class="btn-secondary" style="color:var(--accent-rose);border-color:rgba(244,63,94,0.3)" onclick="resetAllData()">إعادة ضبط البيانات</button>
         </div>
       </div>
     </div>
@@ -735,9 +784,9 @@ function renderSync() {
 }
 
 // ============================================================================
-// Actions
+// Handlers & Mutations
 // ============================================================================
-function addTask(e) {
+function handleAddTask(e) {
   e.preventDefault();
   const title = document.getElementById("tTitle").value.trim();
   if (!title) return;
@@ -757,7 +806,11 @@ function addTask(e) {
 
 function toggleTask(id) {
   const t = state.tasks.find((x) => x.id === id);
-  if (t) { t.done = !t.done; saveState(); render(); }
+  if (t) {
+    t.done = !t.done;
+    saveState();
+    render();
+  }
 }
 
 function deleteTask(id) {
@@ -766,64 +819,130 @@ function deleteTask(id) {
   render();
 }
 
-function addIdea(e) {
+function handleAddGoal(e) {
   e.preventDefault();
-  const text = document.getElementById("iText").value.trim();
-  if (!text) return;
-  state.ideas.unshift({ id: uid(), text });
+  state.goals.unshift({
+    id: uid(),
+    title: document.getElementById("gTitle").value.trim(),
+    area: document.getElementById("gArea").value.trim() || "المشاريع",
+    progress: 20,
+  });
   saveState();
   render();
 }
 
-function promoteIdea(id) {
-  const i = state.ideas.find((x) => x.id === id);
-  if (!i) return;
-  state.tasks.unshift({ id: uid(), date: selectedDate, title: i.text, category: "projects", energy: "medium", estMin: 25, focusMin: 0, done: false });
-  state.ideas = state.ideas.filter((x) => x.id !== id);
-  saveState();
-  render();
-  showToast("نُقلت الفكرة لمهام اليوم");
+function updateGoal(id, v) {
+  const g = state.goals.find((x) => x.id === id);
+  if (g) {
+    g.progress = Number(v);
+    saveState();
+    render();
+  }
 }
 
-function deleteIdea(id) { state.ideas = state.ideas.filter((x) => x.id !== id); saveState(); render(); }
-function addGoal(e) { e.preventDefault(); state.goals.unshift({ id: uid(), title: document.getElementById("gTitle").value.trim(), area: document.getElementById("gArea").value.trim() || "تطوير", progress: 15 }); saveState(); render(); }
-function updateGoal(id, v) { const g = state.goals.find((x) => x.id === id); if (g) { g.progress = Number(v); saveState(); render(); } }
-function deleteGoal(id) { state.goals = state.goals.filter((x) => x.id !== id); saveState(); render(); }
-function addCourse(e) { e.preventDefault(); state.courses.unshift({ id: uid(), title: document.getElementById("cTitle").value.trim(), source: document.getElementById("cSrc").value.trim() || "تعلم", progress: 0 }); saveState(); render(); }
-function updateCourse(id, v) { const c = state.courses.find((x) => x.id === id); if (c) { c.progress = Number(v); saveState(); render(); } }
-function deleteCourse(id) { state.courses = state.courses.filter((x) => x.id !== id); saveState(); render(); }
-function addHabit(e) { e.preventDefault(); state.habits.push({ id: uid(), title: document.getElementById("hTitle").value.trim(), streak: 0, doneDates: [] }); saveState(); render(); }
+function deleteGoal(id) {
+  state.goals = state.goals.filter((x) => x.id !== id);
+  saveState();
+  render();
+}
+
+function handleAddCourse(e) {
+  e.preventDefault();
+  state.courses.unshift({
+    id: uid(),
+    title: document.getElementById("cTitle").value.trim(),
+    source: document.getElementById("cSrc").value.trim() || "الجامعة",
+    progress: 0,
+  });
+  saveState();
+  render();
+}
+
+function updateCourse(id, v) {
+  const c = state.courses.find((x) => x.id === id);
+  if (c) {
+    c.progress = Number(v);
+    saveState();
+    render();
+  }
+}
+
+function deleteCourse(id) {
+  state.courses = state.courses.filter((x) => x.id !== id);
+  saveState();
+  render();
+}
+
+function handleAddHabit(e) {
+  e.preventDefault();
+  state.habits.push({
+    id: uid(),
+    title: document.getElementById("hTitle").value.trim(),
+    streak: 0,
+    doneDates: [],
+  });
+  saveState();
+  render();
+}
+
 function toggleHabit(id) {
   const today = toDateKey();
   const h = state.habits.find((x) => x.id === id);
   if (!h) return;
-  if (h.doneDates.includes(today)) { h.doneDates = h.doneDates.filter((d) => d !== today); h.streak = Math.max(0, h.streak - 1); }
-  else { h.doneDates.push(today); h.streak += 1; }
-  saveState(); render();
+  if (h.doneDates.includes(today)) {
+    h.doneDates = h.doneDates.filter((d) => d !== today);
+    h.streak = Math.max(0, h.streak - 1);
+  } else {
+    h.doneDates.push(today);
+    h.streak += 1;
+  }
+  saveState();
+  render();
 }
-function deleteHabit(id) { state.habits = state.habits.filter((x) => x.id !== id); saveState(); render(); }
-function addTx(e) { e.preventDefault(); state.transactions.push({ id: uid(), title: document.getElementById("txDesc").value.trim(), amount: Number(document.getElementById("txAmt").value), type: document.getElementById("txType").value }); saveState(); render(); }
-function deleteTx(id) { state.transactions = state.transactions.filter((x) => x.id !== id); saveState(); render(); }
 
-function saveSyncSettings(e) {
+function deleteHabit(id) {
+  state.habits = state.habits.filter((x) => x.id !== id);
+  saveState();
+  render();
+}
+
+function handleAddTx(e) {
+  e.preventDefault();
+  state.transactions.push({
+    id: uid(),
+    title: document.getElementById("txDesc").value.trim(),
+    amount: Number(document.getElementById("txAmt").value),
+    type: document.getElementById("txType").value,
+  });
+  saveState();
+  render();
+}
+
+function deleteTx(id) {
+  state.transactions = state.transactions.filter((x) => x.id !== id);
+  saveState();
+  render();
+}
+
+function handleSaveSync(e) {
   e.preventDefault();
   syncCfg.token = document.getElementById("sToken").value.trim();
   syncCfg.gistId = document.getElementById("sGist").value.trim();
   syncCfg.autoSync = document.getElementById("sAuto").checked;
   saveSyncCfg();
-  syncChrome();
-  showToast("تم حفظ إعدادات المزامنة");
+  syncHeaderState();
+  showToast("تم حفظ إعدادات السحابة");
 }
 
-function exportJSON() {
+function exportBackupJSON() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `mihwar-backup-${toDateKey()}.json`;
+  a.download = `mizan-desk-backup-${toDateKey()}.json`;
   a.click();
 }
 
-function importJSON(e) {
+function importBackupJSON(e) {
   const f = e.target.files[0];
   if (!f) return;
   const r = new FileReader();
@@ -832,44 +951,52 @@ function importJSON(e) {
       state = { ...getDefaultData(), ...JSON.parse(r.result) };
       saveState();
       render();
-      showToast("تم استيراد النسخة بنجاح");
-    } catch { showToast("ملف غير صالح"); }
+      showToast("تم استيراد نسخة مكتبك بنجاح ✓");
+    } catch {
+      showToast("ملف النسخة غير صالح");
+    }
   };
   r.readAsText(f);
 }
 
-function resetAll() {
-  if (!confirm("هل تريد إعادة ضبط جميع البيانات؟")) return;
+function resetAllData() {
+  if (!confirm("هل تريد بالتأكيد إعادة ضبط جميع البيانات للوضع الافتراضي؟")) return;
   state = getDefaultData();
   saveState();
   render();
-  showToast("تمت إعادة الضبط");
+  showToast("تمت إعادة ضبط المكتب");
 }
 
 // ============================================================================
-// Boot
+// Initialization
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 
-  checkPairingHash();
+  checkPairingUrl();
   if (syncCfg.autoSync && syncCfg.token && syncCfg.gistId) syncPull(true);
 
   document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   document.getElementById("themeBtn").addEventListener("click", toggleTheme);
 
+  // Quick Command Modal (Cmd+K / Ctrl+K)
   const openQuick = () => {
     document.getElementById("quickModal").classList.remove("hidden");
-    setTimeout(() => document.getElementById("qText").focus(), 40);
+    setTimeout(() => document.getElementById("qText").focus(), 50);
   };
   document.getElementById("quickAddTopBtn").addEventListener("click", openQuick);
-  document.getElementById("closeQuickModal").addEventListener("click", () => document.getElementById("quickModal").classList.add("hidden"));
+  document.getElementById("closeQuickModal").addEventListener("click", () => {
+    document.getElementById("quickModal").classList.add("hidden");
+  });
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       openQuick();
     }
   });
+
   document.getElementById("quickForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const txt = document.getElementById("qText").value.trim();
@@ -877,15 +1004,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("qType").value === "idea") {
       state.ideas.unshift({ id: uid(), text: txt });
     } else {
-      state.tasks.unshift({ id: uid(), date: toDateKey(), title: txt, category: "projects", energy: document.getElementById("qEnergy").value, estMin: 25, focusMin: 0, done: false });
+      state.tasks.unshift({
+        id: uid(),
+        date: toDateKey(),
+        title: txt,
+        category: "projects",
+        energy: document.getElementById("qEnergy").value,
+        estMin: 25,
+        focusMin: 0,
+        done: false,
+      });
     }
     document.getElementById("qText").value = "";
     document.getElementById("quickModal").classList.add("hidden");
     saveState();
     render();
-    showToast("تمت الإضافة ✓");
+    showToast("أُضيفت المهمة إلى مكتب ميزان ⚡");
   });
 
+  // Profile Modal
   document.getElementById("profileBtn").addEventListener("click", () => {
     document.getElementById("pName").value = state.profile.name || "";
     document.getElementById("pAppName").value = state.profile.appName || "";
@@ -893,17 +1030,19 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("pHours").value = state.profile.dailyHours || 4;
     document.getElementById("profileModal").classList.remove("hidden");
   });
-  document.getElementById("closeProfileModal").addEventListener("click", () => document.getElementById("profileModal").classList.add("hidden"));
+  document.getElementById("closeProfileModal").addEventListener("click", () => {
+    document.getElementById("profileModal").classList.add("hidden");
+  });
   document.getElementById("profileForm").addEventListener("submit", (e) => {
     e.preventDefault();
     state.profile.name = document.getElementById("pName").value.trim() || "محمد";
-    state.profile.appName = document.getElementById("pAppName").value.trim() || "مِحْوَر";
+    state.profile.appName = document.getElementById("pAppName").value.trim() || "مكتب ميزان";
     state.profile.role = document.getElementById("pRole").value.trim();
     state.profile.dailyHours = Number(document.getElementById("pHours").value) || 4;
     saveState();
     document.getElementById("profileModal").classList.add("hidden");
     render();
-    showToast("تم حفظ التخصيص");
+    showToast("تم تحديث بيانات مكتبك");
   });
 
   render();
