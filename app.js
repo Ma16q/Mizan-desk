@@ -1,6 +1,6 @@
 // ============================================================================
 // مكتب ميزان (Mizan Desk) — الفلسفة والتفاعل
-// مستلهم من النظم الحديثة (Nasaq / Linear) للتوازن والعمل العميق
+// مساحة هادئة للتوازن والعمل العميق
 // ============================================================================
 
 const STORAGE_KEY = "mizan_desk_v3";
@@ -80,6 +80,8 @@ function getDefaultData() {
       { id: uid(), text: "تخصيص ساعة ذهبية صباحية بدون مشتتات" },
     ],
     focusByDate: { [today]: 25 },
+    reelsByDate: { [today]: 0 },
+    reelsLimitMinutes: 30,
     goals: [
       { id: uid(), title: "إطلاق 3 مشاريع ويب رائدة على GitHub", area: "projects", progress: 65 },
       { id: uid(), title: "التفوق في المرحلة الأكاديمية الخامسة", area: "study", progress: 80 },
@@ -95,18 +97,54 @@ function getDefaultData() {
       { id: uid(), title: "45 دقيقة تعلم عميق", streak: 8, doneDates: [today] },
       { id: uid(), title: "نوم منتظم قبل 12:00", streak: 4, doneDates: [] },
     ],
+    monthlyIncome: 2500,
+    budget: defaultBudget("503020"),
     transactions: [
-      { id: uid(), title: "مكافأة جامعية / دخل", amount: 2500, type: "income" },
-      { id: uid(), title: "اشتراكات تقنية وكتب", amount: 95, type: "expense" },
-      { id: uid(), title: "قهوة ومصروف يومي", amount: 40, type: "expense" },
+      { id: uid(), date: today, title: "اشتراكات تقنية وكتب", amount: 95, type: "expense", bucket: "needs" },
+      { id: uid(), date: today, title: "قهوة ومصروف يومي", amount: 40, type: "expense", bucket: "wants" },
+      { id: uid(), date: today, title: "مواصلات", amount: 30, type: "expense", bucket: "needs" },
+      { id: uid(), date: today, title: "تحويل لحساب الادخار", amount: 300, type: "expense", bucket: "save" },
     ],
   };
+}
+
+// ---------------- Budget split (تقسيم الدخل) ----------------
+const BUDGET_PRESETS = {
+  "503020": { label: "50 / 30 / 20", pcts: { needs: 50, wants: 30, save: 20 } },
+  "702010": { label: "70 / 20 / 10", pcts: { needs: 70, wants: 20, save: 10 } },
+  "602020": { label: "60 / 20 / 20", pcts: { needs: 60, wants: 20, save: 20 } },
+  "403030": { label: "40 / 30 / 30", pcts: { needs: 40, wants: 30, save: 30 } },
+};
+
+const BUCKET_COLORS = ["sky", "peach", "mint", "lilac", "rose"];
+const BUCKET_HEX = { sky: "#7cc4ff", peach: "#ffb38a", mint: "#5fe3ab", lilac: "#a99bff", rose: "#ff8fa3" };
+
+function defaultBudget(presetKey) {
+  const p = BUDGET_PRESETS[presetKey].pcts;
+  return [
+    { id: "needs", name: "الأساسيات", hint: "سكن، أكل، مواصلات، فواتير", icon: "⌂", color: "sky", pct: p.needs, kind: "spend" },
+    { id: "wants", name: "الرغبات", hint: "طلعات، اشتراكات، تسوق", icon: "☕", color: "peach", pct: p.wants, kind: "spend" },
+    { id: "save", name: "الادخار والاستثمار", hint: "طوارئ، استثمار، أهداف", icon: "◆", color: "mint", pct: p.save, kind: "save" },
+  ];
+}
+
+function normalizeState(s) {
+  const today = toDateKey();
+  if (!Array.isArray(s.budget) || !s.budget.length) s.budget = defaultBudget("503020");
+  if (!s.reelsByDate) s.reelsByDate = {};
+  if (!s.reelsLimitMinutes) s.reelsLimitMinutes = 30;
+  if (typeof s.monthlyIncome !== "number") s.monthlyIncome = Number(s.monthlyIncome) || 0;
+  (s.transactions || []).forEach((t) => {
+    if (!t.date) t.date = today;
+    if (t.type === "expense" && !s.budget.some((b) => b.id === t.bucket)) t.bucket = s.budget[0].id;
+  });
+  return s;
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...getDefaultData(), ...JSON.parse(raw) } : getDefaultData();
+    return normalizeState(raw ? { ...getDefaultData(), ...JSON.parse(raw) } : getDefaultData());
   } catch {
     return getDefaultData();
   }
@@ -132,6 +170,8 @@ let timerRemaining = 25 * 60;
 let timerRunning = false;
 let timerInterval = null;
 let timerTaskId = "";
+let timerBreak = false;
+let editingIncome = false;
 let autoSyncTimer = null;
 
 function saveState(autoCloud = true) {
@@ -304,9 +344,13 @@ function fmtMMSS(sec) {
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 }
 
-function setTimerDuration(min) {
-  if (timerRunning) return;
+function setTimerSession(min, isBreak) {
+  if (timerRunning) {
+    showToast("أوقف الجلسة الحالية أولاً");
+    return;
+  }
   timerDuration = min;
+  timerBreak = !!isBreak;
   timerRemaining = min * 60;
   render();
 }
@@ -333,7 +377,7 @@ function toggleTimer() {
       clearInterval(timerInterval);
       timerRunning = false;
       playZenChime();
-      if (timerDuration !== 5) {
+      if (!timerBreak) {
         const today = toDateKey();
         state.focusByDate[today] = (state.focusByDate[today] || 0) + timerDuration;
         if (timerTaskId) {
@@ -361,7 +405,8 @@ function resetTimer() {
 
 function bindTaskToTimer(id) {
   timerTaskId = id;
-  if (timerDuration === 5) {
+  if (timerBreak && !timerRunning) {
+    timerBreak = false;
     timerDuration = 25;
     timerRemaining = 25 * 60;
   }
@@ -380,6 +425,7 @@ function setView(v) {
 }
 
 function render() {
+  normalizeState(state);
   applyTheme();
   syncHeaderState();
   const root = document.getElementById("appRoot");
@@ -408,7 +454,7 @@ function renderHomeView() {
   return `
     <section class="desk-hero">
       <div>
-        <h1 class="desk-greeting">${getDayPeriodGreeting()}، ${esc(state.profile.name)}</h1>
+        <h1 class="desk-greeting">${getDayPeriodGreeting()}، <span class="hl">${esc(state.profile.name)}</span></h1>
         <p class="desk-greeting-sub">${formatArabicDate(selectedDate)} — ${esc(state.profile.role)}</p>
       </div>
       <div class="balance-ticker">
@@ -450,14 +496,14 @@ function renderHomeView() {
         </div>
 
         <form class="task-composer" onsubmit="handleAddTask(event)">
-          <input id="tTitle" class="nasaq-input lg" placeholder="أضف مهمة جديدة إلى تيارك..." required />
-          <select id="tCat" class="nasaq-input">
+          <input id="tTitle" class="field-input lg" placeholder="أضف مهمة جديدة إلى تيارك..." required />
+          <select id="tCat" class="field-input">
             <option value="projects">المشاريع</option>
             <option value="study">الدراسة</option>
             <option value="career">المهني</option>
             <option value="wellness">جودة الحياة</option>
           </select>
-          <select id="tEnergy" class="nasaq-input">
+          <select id="tEnergy" class="field-input">
             <option value="high">⚡ طاقة عالية</option>
             <option value="medium" selected>🎯 تركيز معتاد</option>
             <option value="low">🍃 خفيفة</option>
@@ -497,48 +543,55 @@ function renderHomeView() {
         </div>
       </div>
 
-      <!-- Right Column: Focus Hub & Daily Habits -->
-      <div style="display:flex;flex-direction:column;gap:24px;">
+      <!-- Right Column: Focus Hub, Habits & Reels -->
+      <div class="stack">
         <!-- Focus Hub -->
         <div class="bento-card timer-container">
-          <div class="card-title-row" style="width:100%;margin-bottom:10px;">
+          <div class="card-title-row" style="width:100%;margin-bottom:4px;">
             <div class="card-headline">
-              <span class="headline-icon">⏱</span>
+              <span class="headline-icon lilac">◷</span>
               <span>مؤقت العمل العميق</span>
             </div>
-            <div class="timer-modes-bar">
-              <button class="timer-mode-btn ${timerDuration === 25 ? "active" : ""}" onclick="setTimerDuration(25)">25 د</button>
-              <button class="timer-mode-btn ${timerDuration === 50 ? "active" : ""}" onclick="setTimerDuration(50)">50 د</button>
-              <button class="timer-mode-btn ${timerDuration === 5 ? "active" : ""}" onclick="setTimerDuration(5)">5 د</button>
-            </div>
+          </div>
+          <div class="timer-session-pills">
+            <button class="session-pill ${timerDuration === 25 && !timerBreak ? "active" : ""}" onclick="setTimerSession(25,false)">تركيز ٢٥</button>
+            <button class="session-pill ${timerDuration === 50 && !timerBreak ? "active" : ""}" onclick="setTimerSession(50,false)">تدفق عميق ٥٠</button>
+            <button class="session-pill break ${timerBreak ? "active" : ""}" onclick="setTimerSession(5,true)">استراحة ٥</button>
           </div>
 
           <div class="timer-halo">
             <svg viewBox="0 0 210 210">
+              <defs>
+                <linearGradient id="haloGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7cc4ff" />
+                  <stop offset="100%" stop-color="#a99bff" />
+                </linearGradient>
+              </defs>
               <circle class="halo-track" cx="105" cy="105" r="94"></circle>
-              <circle id="haloProgress" class="halo-progress" cx="105" cy="105" r="94" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+              <circle id="haloProgress" class="halo-progress ${timerBreak ? "break-ring" : ""}" cx="105" cy="105" r="94" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
             </svg>
             <div class="timer-hud">
               <div id="hudDigits" class="hud-digits">${fmtMMSS(timerRemaining)}</div>
-              <span class="hud-sub">${timerDuration === 5 ? "استراحة شحن" : "جلسة تدفق"}</span>
+              <span class="hud-sub">${timerBreak ? "استراحة شحن" : "جلسة تدفق"}</span>
             </div>
           </div>
 
-          <div class="linked-task-chip">
-            ${activeTask ? `📌 مهمة مرتبطة: ${esc(activeTask.title)}` : "جلسة تركيز عامة"}
+          <div class="linked-task-chip ${activeTask ? "" : "muted"}">
+            ${activeTask ? `📌 ${esc(activeTask.title)}` : "اضغط ▶ بجانب أي مهمة لربطها بالجلسة"}
           </div>
 
           <div class="timer-cta-row">
             <button class="btn-accent" onclick="toggleTimer()">${timerRunning ? "إيقاف مؤقت" : "بدء الجلسة"}</button>
             <button class="btn-secondary" onclick="resetTimer()">إعادة ضبط</button>
           </div>
+          ${focusToday > 0 ? `<div style="margin-top:12px;font-size:0.8rem;color:var(--text-muted);">عمق اليوم: <strong style="color:var(--accent-cyan)">${focusToday} دقيقة</strong></div>` : ""}
         </div>
 
         <!-- Habits Cluster -->
         <div class="bento-card">
           <div class="card-title-row">
             <div class="card-headline">
-              <span class="headline-icon">♡</span>
+              <span class="headline-icon mint">♡</span>
               <span>عاداتك اليومية</span>
             </div>
             <button class="energy-chip" onclick="setView('life')">إدارة</button>
@@ -557,6 +610,9 @@ function renderHomeView() {
               .join("")}
           </div>
         </div>
+
+        <!-- Reels Tracker -->
+        ${renderReelsCard(today)}
       </div>
     </div>
   `;
@@ -567,7 +623,7 @@ function renderPlansView() {
   return `
     <section class="desk-hero">
       <div>
-        <h1 class="desk-greeting">المشاريع والدراسة</h1>
+        <h1 class="desk-greeting"><span class="hl">المشاريع</span> و<span class="hl lilac">الدراسة</span></h1>
         <p class="desk-greeting-sub">بناء المستقبل الأكاديمي والمهني برؤية متزنة</p>
       </div>
     </section>
@@ -579,8 +635,8 @@ function renderPlansView() {
           <div class="card-headline"><span class="headline-icon">◎</span><span>الأهداف الاستراتيجية</span></div>
         </div>
         <form class="task-composer" onsubmit="handleAddGoal(event)">
-          <input id="gTitle" class="nasaq-input lg" placeholder="عنوان الهدف الكبير..." required />
-          <input id="gArea" class="nasaq-input" placeholder="المجال" value="المشاريع" style="width:120px" />
+          <input id="gTitle" class="field-input lg" placeholder="عنوان الهدف الكبير..." required />
+          <input id="gArea" class="field-input" placeholder="المجال" value="المشاريع" style="width:120px" />
           <button type="submit" class="btn-accent">+</button>
         </form>
         <div class="task-stream">
@@ -607,11 +663,11 @@ function renderPlansView() {
       <!-- Courses Column -->
       <div class="bento-card">
         <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon">▤</span><span>المواد والمهارات</span></div>
+          <div class="card-headline"><span class="headline-icon lilac">▤</span><span>المواد والمهارات</span></div>
         </div>
         <form class="task-composer" onsubmit="handleAddCourse(event)">
-          <input id="cTitle" class="nasaq-input lg" placeholder="مادة أو مهارة تقنية..." required />
-          <input id="cSrc" class="nasaq-input" placeholder="الجهة" value="الجامعة" style="width:110px" />
+          <input id="cTitle" class="field-input lg" placeholder="مادة أو مهارة تقنية..." required />
+          <input id="cSrc" class="field-input" placeholder="الجهة" value="الجامعة" style="width:110px" />
           <button type="submit" class="btn-accent">+</button>
         </form>
         <div class="task-stream">
@@ -638,28 +694,260 @@ function renderPlansView() {
   `;
 }
 
+// ---------------- Reels guard (حارس الريلز) ----------------
+function reelsLevel(min, limit) {
+  if (min > limit) return "over";
+  if (min >= limit * 0.7) return "warn";
+  return "ok";
+}
+
+function renderReelsCard(today) {
+  const limit = state.reelsLimitMinutes || 30;
+  const min = state.reelsByDate[today] || 0;
+  const lvl = reelsLevel(min, limit);
+  const pct = Math.min(100, (min / limit) * 100);
+  const stateText = { ok: "تحت السيطرة", warn: "اقتربت من الحد", over: `تجاوزت بـ ${min - limit} د` }[lvl];
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(addDays(today, -i));
+  const maxV = Math.max(limit, ...days.map((d) => state.reelsByDate[d] || 0));
+  const weekTotal = days.reduce((s, d) => s + (state.reelsByDate[d] || 0), 0);
+
+  return `
+    <div class="bento-card">
+      <div class="card-title-row">
+        <div class="card-headline">
+          <span class="headline-icon rose">▶</span>
+          <span>حارس الريلز <span class="card-sub">· حد يومي ${limit} د</span></span>
+        </div>
+        <button class="chip-btn" onclick="editReelsLimit()">تعديل الحد</button>
+      </div>
+      <div class="reels-meter">
+        <span class="reels-big">${min}</span>
+        <span class="reels-of">دقيقة اليوم</span>
+        <span class="reels-state ${lvl}">${stateText}</span>
+      </div>
+      <div class="bar-track-wrap reels-bar"><div class="bar-fill-track ${lvl}" style="width:${pct}%"></div></div>
+      <div class="reels-actions">
+        <button class="chip-btn" onclick="addReels(5)">+5 د</button>
+        <button class="chip-btn" onclick="addReels(15)">+15 د</button>
+        <button class="chip-btn" onclick="addReels(30)">+30 د</button>
+        <button class="chip-btn" onclick="addReels(-5)">−5</button>
+      </div>
+      <div class="week-bars" title="آخر 7 أيام — المجموع ${weekTotal} د">
+        ${days
+          .map((d) => {
+            const v = state.reelsByDate[d] || 0;
+            const h = Math.max(4, Math.round((v / maxV) * 40));
+            const wd = new Intl.DateTimeFormat("ar-SA", { weekday: "narrow" }).format(new Date(d + "T12:00"));
+            return `<div class="week-bar ${d === today ? "today" : ""}" title="${v} د"><i class="${v ? reelsLevel(v, limit) : ""}" style="height:${h}px"></i><span>${wd}</span></div>`;
+          })
+          .join("")}
+      </div>
+    </div>`;
+}
+
+function addReels(delta) {
+  const today = toDateKey();
+  const before = state.reelsByDate[today] || 0;
+  const after = Math.max(0, before + delta);
+  state.reelsByDate[today] = after;
+  saveState();
+  render();
+  const limit = state.reelsLimitMinutes;
+  if (before <= limit && after > limit) showToast("تجاوزت حد الريلز اليوم — وقت مناسب لجلسة تركيز؟");
+}
+
+function editReelsLimit() {
+  const v = Number(prompt("الحد اليومي للريلز (بالدقائق):", state.reelsLimitMinutes));
+  if (v > 0) {
+    state.reelsLimitMinutes = Math.round(v);
+    saveState();
+    render();
+  }
+}
+
 // ---------------- 3. LIFE & FINANCES VIEW ----------------
+function fmtMoney(n) {
+  return Math.round(n).toLocaleString("en-US");
+}
+
+function monthKey(dateKey) {
+  return dateKey.slice(0, 7);
+}
+
+function financeSummary() {
+  const mk = monthKey(toDateKey());
+  const monthTx = state.transactions.filter((t) => monthKey(t.date) === mk);
+  const extraIncome = monthTx.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+  const income = (state.monthlyIncome || 0) + extraIncome;
+  const buckets = state.budget.map((b) => {
+    const planned = (income * b.pct) / 100;
+    const used = monthTx.filter((t) => t.type === "expense" && t.bucket === b.id).reduce((s, t) => s + t.amount, 0);
+    return { ...b, planned, used, left: planned - used };
+  });
+  const spent = buckets.filter((b) => b.kind !== "save").reduce((s, b) => s + b.used, 0);
+  const saved = buckets.filter((b) => b.kind === "save").reduce((s, b) => s + b.used, 0);
+  const pctSum = state.budget.reduce((s, b) => s + b.pct, 0);
+  return { monthTx, extraIncome, income, buckets, spent, saved, free: income - spent - saved, pctSum };
+}
+
 function renderLifeView() {
   const today = toDateKey();
-  const inc = state.transactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
-  const exp = state.transactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const f = financeSummary();
+  const monthName = new Intl.DateTimeFormat("ar-SA", { month: "long" }).format(new Date());
+  const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+  const daysLeft = daysInMonth - new Date().getDate() + 1;
+  const spendLeft = f.buckets.filter((b) => b.kind !== "save").reduce((s, b) => s + Math.max(0, b.left), 0);
+  const perDay = spendLeft / daysLeft;
+  const savePct = f.income ? Math.round((f.saved / f.income) * 100) : 0;
+  const activePreset = Object.keys(BUDGET_PRESETS).find((k) => {
+    const p = BUDGET_PRESETS[k].pcts;
+    return state.budget.length === 3 && state.budget.every((b) => p[b.id] === b.pct);
+  });
 
   return `
     <section class="desk-hero">
       <div>
-        <h1 class="desk-greeting">جودة الحياة والمال</h1>
-        <p class="desk-greeting-sub">صحة جسدية، طاقة مستمرة، ووضوح مالي مطمئن</p>
+        <h1 class="desk-greeting">وضوح <span class="hl mint">مالي</span> وطاقة <span class="hl peach">مستمرة</span></h1>
+        <p class="desk-greeting-sub">ميزانية ${monthName} — كل ريال له مكان، وكل عادة لها أثر</p>
       </div>
     </section>
 
+    <!-- Income + split -->
+    <div class="money-hero">
+      <div class="bento-card income-card">
+        <div class="income-label"><span class="headline-icon mint" style="width:26px;height:26px;font-size:.8rem">﷼</span>الدخل الشهري</div>
+        ${
+          editingIncome
+            ? `<form class="income-edit" onsubmit="saveIncome(event)">
+                 <input id="incomeInput" class="field-input" type="number" min="0" step="50" value="${state.monthlyIncome}" />
+                 <button class="btn-accent" type="submit">حفظ</button>
+                 <button class="btn-secondary" type="button" onclick="editingIncome=false;render()">إلغاء</button>
+               </form>`
+            : `<div class="income-figure" onclick="editingIncome=true;render();setTimeout(()=>document.getElementById('incomeInput')?.select(),30)" title="اضغط للتعديل">
+                 <span class="num">${fmtMoney(f.income)}</span><span class="cur">ر.س</span><span class="edit-hint">✎ تعديل</span>
+               </div>`
+        }
+        <div class="income-breakdown">
+          راتب/مصروف ثابت ${fmtMoney(state.monthlyIncome)}${f.extraIncome ? ` + دخل إضافي ${fmtMoney(f.extraIncome)}` : ""}
+        </div>
+
+        <div class="split-bar">
+          ${f.buckets.map((b) => `<div style="flex-basis:${b.pct}%;background:${BUCKET_HEX[b.color]}" title="${esc(b.name)} ${b.pct}%"></div>`).join("")}
+          ${f.pctSum < 100 ? `<div style="flex-basis:${100 - f.pctSum}%;background:transparent"></div>` : ""}
+        </div>
+        <div class="split-legend">
+          ${f.buckets.map((b) => `<span><i class="dot" style="background:${BUCKET_HEX[b.color]}"></i>${esc(b.name)} <b>${fmtMoney(b.planned)}</b></span>`).join("")}
+        </div>
+
+        <div class="preset-row" style="margin-top:18px">
+          <span class="lbl">قوالب التقسيم:</span>
+          ${Object.entries(BUDGET_PRESETS)
+            .map(([k, p]) => `<button dir="ltr" class="chip-btn ${activePreset === k ? "active" : ""}" onclick="applyPreset('${k}')">${p.label}</button>`)
+            .join("")}
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon">◔</span><span>نبض الشهر</span></div>
+          <span class="card-sub">باقي ${daysLeft} يوم</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-tile"><div class="k">صرفت</div><div class="v">${fmtMoney(f.spent)}<small>ر.س</small></div></div>
+          <div class="stat-tile"><div class="k">ادخرت</div><div class="v pos">${fmtMoney(f.saved)}<small>${savePct}%</small></div></div>
+          <div class="stat-tile"><div class="k">غير مصروف بعد</div><div class="v ${f.free >= 0 ? "" : "neg"}">${fmtMoney(f.free)}<small>ر.س</small></div></div>
+          <div class="stat-tile"><div class="k">تقدر تصرف يومياً</div><div class="v ${perDay > 0 ? "pos" : "neg"}">${fmtMoney(perDay)}<small>ر.س/يوم</small></div></div>
+        </div>
+        <form class="task-composer" style="margin:18px 0 0" onsubmit="handleAddTx(event)">
+          <input id="txDesc" class="field-input lg" placeholder="وش صرفت / وش دخلك؟" required />
+          <input id="txAmt" class="field-input" type="number" min="1" step="any" placeholder="المبلغ" required style="width:100px" />
+          <select id="txBucket" class="field-input">
+            ${state.budget.map((b) => `<option value="${b.id}">${b.icon} ${esc(b.name)}</option>`).join("")}
+            <option value="__income">＋ دخل إضافي</option>
+          </select>
+          <button type="submit" class="btn-accent">إضافة</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Buckets -->
+    <div class="bento-card" style="margin-bottom:22px">
+      <div class="card-title-row">
+        <div class="card-headline"><span class="headline-icon lilac">⚖</span><span>تقسيم الدخل</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="sum-badge ${f.pctSum === 100 ? "" : "bad"}">${f.pctSum}%${f.pctSum === 100 ? " ✓" : f.pctSum < 100 ? ` · باقي ${100 - f.pctSum}%` : " · زيادة"}</span>
+          <button class="chip-btn" onclick="addBucket()">＋ بند</button>
+        </div>
+      </div>
+      <div class="bucket-grid">
+        ${f.buckets
+          .map((b) => {
+            const usedPct = b.planned ? Math.min(100, (b.used / b.planned) * 100) : b.used ? 100 : 0;
+            const over = b.used > b.planned && b.kind !== "save";
+            return `
+            <div class="bucket ${b.color}">
+              ${state.budget.length > 1 ? `<button class="tool-icon-btn bucket-del" onclick="deleteBucket('${b.id}')" title="حذف البند">✕</button>` : ""}
+              <div class="bucket-head">
+                <span class="bucket-icon">${b.icon}</span>
+                <div class="bucket-name" ondblclick="renameBucket('${b.id}')" title="انقر مرتين لإعادة التسمية">${esc(b.name)}<small>${esc(b.hint || "")}</small></div>
+                <span class="bucket-pct">${b.pct}%</span>
+              </div>
+              <div class="bucket-amounts">
+                <div>
+                  <div class="bucket-left ${over ? "neg" : ""}">${b.kind === "save" ? fmtMoney(b.used) : fmtMoney(b.left)}</div>
+                  <div class="bucket-of">${b.kind === "save" ? "ادخرت حتى الآن" : over ? "تجاوزت الميزانية" : "متبقي"}</div>
+                </div>
+                <div class="bucket-of" style="text-align:left">${b.kind === "save" ? "الهدف" : "من"} ${fmtMoney(b.planned)}</div>
+              </div>
+              <div class="bar-track-wrap"><div class="bar-fill-track ${over ? "over" : ""}" style="width:${usedPct}%"></div></div>
+              <input type="range" min="0" max="100" step="5" value="${b.pct}" oninput="setBucketPct('${b.id}',this.value,this)" onchange="render()" />
+            </div>`;
+          })
+          .join("")}
+      </div>
+    </div>
+
     <div class="bento-grid">
+      <!-- Transactions -->
+      <div class="bento-card">
+        <div class="card-title-row">
+          <div class="card-headline"><span class="headline-icon peach">≡</span><span>حركات ${monthName}</span></div>
+          <span class="card-sub">${f.monthTx.length} حركة</span>
+        </div>
+        <div>
+          ${
+            f.monthTx.length
+              ? f.monthTx
+                  .slice()
+                  .reverse()
+                  .map((t) => {
+                    const b = state.budget.find((x) => x.id === t.bucket);
+                    const isIn = t.type === "income";
+                    return `
+                <div class="tx-row">
+                  <span class="bucket-icon" style="width:32px;height:32px;background:${isIn ? "var(--hl-mint-bg)" : `var(--hl-${b?.color || "sky"}-bg)`};color:${isIn ? "var(--hl-mint-fg)" : `var(--hl-${b?.color || "sky"}-fg)`}">${isIn ? "↓" : b?.icon || "•"}</span>
+                  <div class="task-details">
+                    <div class="task-title-text">${esc(t.title)}</div>
+                    <div class="card-sub">${isIn ? "دخل إضافي" : esc(b?.name || "")} · ${formatArabicDate(t.date)}</div>
+                  </div>
+                  <span class="tx-amt ${isIn ? "in" : ""}">${isIn ? "+" : "−"}${fmtMoney(t.amount)}</span>
+                  <button class="tool-icon-btn" onclick="deleteTx('${t.id}')">✕</button>
+                </div>`;
+                  })
+                  .join("")
+              : `<div class="empty-state-notice">لا توجد حركات هذا الشهر بعد.</div>`
+          }
+        </div>
+      </div>
+
       <!-- Habits -->
       <div class="bento-card">
         <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon">♡</span><span>بناء العادات المستدامة</span></div>
+          <div class="card-headline"><span class="headline-icon mint">♡</span><span>بناء العادات</span></div>
         </div>
         <form class="task-composer" onsubmit="handleAddHabit(event)">
-          <input id="hTitle" class="nasaq-input lg" placeholder="عادة يومية جديدة..." required />
+          <input id="hTitle" class="field-input lg" placeholder="عادة يومية جديدة..." required />
           <button type="submit" class="btn-accent">+</button>
         </form>
         <div class="task-stream">
@@ -668,51 +956,14 @@ function renderLifeView() {
               const done = h.doneDates.includes(today);
               return `
               <div class="task-card-row">
-                <button class="check-ring ${done ? "checked" : ""}" onclick="toggleHabit('${h.id}')">
-                  ${done ? "✓" : ""}
-                </button>
+                <button class="check-ring ${done ? "checked" : ""}" onclick="toggleHabit('${h.id}')">${done ? "✓" : ""}</button>
                 <div class="task-details">
                   <div class="task-title-text">${esc(h.title)}</div>
-                  <span class="pill-tag wellness">سلسلة الالتزام: ${h.streak} يوم 🔥</span>
+                  <span class="pill-tag wellness">${h.streak} يوم متتالي 🔥</span>
                 </div>
                 <button class="tool-icon-btn" onclick="deleteHabit('${h.id}')">✕</button>
               </div>`;
             })
-            .join("")}
-        </div>
-      </div>
-
-      <!-- Finances -->
-      <div class="bento-card">
-        <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon">◇</span><span>المالية الشخصية</span></div>
-          <span class="pill-tag ${inc - exp >= 0 ? "wellness" : "finances"}">الصافي: ${inc - exp} ر.س</span>
-        </div>
-        <form class="task-composer" onsubmit="handleAddTx(event)">
-          <input id="txDesc" class="nasaq-input lg" placeholder="وصف المصروف أو الدخل..." required />
-          <input id="txAmt" class="nasaq-input" type="number" min="1" placeholder="المبلغ" required style="width:100px" />
-          <select id="txType" class="nasaq-input">
-            <option value="expense">مصروف</option>
-            <option value="income">دخل</option>
-          </select>
-          <button type="submit" class="btn-accent">+</button>
-        </form>
-        <div class="task-stream">
-          ${state.transactions
-            .slice()
-            .reverse()
-            .map(
-              (t) => `
-            <div class="task-card-row">
-              <div class="task-details">
-                <div class="task-title-text">${esc(t.title)}</div>
-                <span class="pill-tag ${t.type === "income" ? "wellness" : "finances"}">
-                  ${t.type === "income" ? "+" : "-"}${t.amount} ر.س
-                </span>
-              </div>
-              <button class="tool-icon-btn" onclick="deleteTx('${t.id}')">✕</button>
-            </div>`
-            )
             .join("")}
         </div>
       </div>
@@ -725,7 +976,7 @@ function renderSyncView() {
   return `
     <section class="desk-hero">
       <div>
-        <h1 class="desk-greeting">المزامنة والسحابة</h1>
+        <h1 class="desk-greeting">بياناتك في <span class="hl lilac">سحابتك</span></h1>
         <p class="desk-greeting-sub">بياناتك ملكك بالكامل — مشفرة وخاصة عبر GitHub Gist</p>
       </div>
     </section>
@@ -733,7 +984,7 @@ function renderSyncView() {
     <div class="bento-grid">
       <div class="bento-card">
         <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon">☁</span><span>مزامنة GitHub Gist التلقائية</span></div>
+          <div class="card-headline"><span class="headline-icon lilac">☁</span><span>مزامنة GitHub Gist التلقائية</span></div>
           <span class="pill-tag ${syncCfg.gistId ? "wellness" : "career"}">${syncCfg.gistId ? "مفعلة ومتصلة" : "غير مربوطة"}</span>
         </div>
         <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:16px;">
@@ -742,11 +993,11 @@ function renderSyncView() {
         <form class="modal-form" onsubmit="handleSaveSync(event)">
           <label class="field-item">
             <span>GitHub Token (Classic أو Fine-grained بصلاحية gist)</span>
-            <input id="sToken" type="password" class="nasaq-input" value="${esc(syncCfg.token || "")}" placeholder="ghp_xxxxxxxxxxxx" />
+            <input id="sToken" type="password" class="field-input" value="${esc(syncCfg.token || "")}" placeholder="ghp_xxxxxxxxxxxx" />
           </label>
           <label class="field-item">
             <span>Gist ID (يملأ تلقائياً عند أول مزامنة)</span>
-            <input id="sGist" class="nasaq-input" value="${esc(syncCfg.gistId || "")}" placeholder="يتم توليده تلقائياً" />
+            <input id="sGist" class="field-input" value="${esc(syncCfg.gistId || "")}" placeholder="يتم توليده تلقائياً" />
           </label>
           <label style="display:flex;align-items:center;gap:10px;font-size:0.9rem;cursor:pointer;">
             <input type="checkbox" id="sAuto" ${syncCfg.autoSync ? "checked" : ""} />
@@ -762,7 +1013,7 @@ function renderSyncView() {
 
       <div class="bento-card">
         <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon">📱</span><span>ربط الهاتف والنسخ الاحتياطي</span></div>
+          <div class="card-headline"><span class="headline-icon peach">📱</span><span>ربط الهاتف والنسخ الاحتياطي</span></div>
         </div>
         <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:16px;">
           افتح الرابط المباشر من هاتفك ليتم ربطه تلقائياً دون كتابة الرمز السري يدوياً، وثبّته كـ PWA عبر "إضافة إلى الشاشة الرئيسية".
@@ -908,18 +1159,95 @@ function deleteHabit(id) {
 
 function handleAddTx(e) {
   e.preventDefault();
+  const bucket = document.getElementById("txBucket").value;
+  const amount = Number(document.getElementById("txAmt").value);
+  if (!(amount > 0)) return;
+  const isIncome = bucket === "__income";
   state.transactions.push({
     id: uid(),
+    date: toDateKey(),
     title: document.getElementById("txDesc").value.trim(),
-    amount: Number(document.getElementById("txAmt").value),
-    type: document.getElementById("txType").value,
+    amount,
+    type: isIncome ? "income" : "expense",
+    bucket: isIncome ? null : bucket,
   });
   saveState();
   render();
+  const b = state.budget.find((x) => x.id === bucket);
+  if (b && b.kind !== "save") {
+    const left = financeSummary().buckets.find((x) => x.id === bucket).left;
+    showToast(left >= 0 ? `باقي في «${b.name}» ${fmtMoney(left)} ر.س` : `تجاوزت «${b.name}» بـ ${fmtMoney(-left)} ر.س`);
+  }
 }
 
 function deleteTx(id) {
   state.transactions = state.transactions.filter((x) => x.id !== id);
+  saveState();
+  render();
+}
+
+function saveIncome(e) {
+  e.preventDefault();
+  const v = Number(document.getElementById("incomeInput").value);
+  if (v >= 0) state.monthlyIncome = v;
+  editingIncome = false;
+  saveState();
+  render();
+  showToast("تم تحديث الدخل وإعادة توزيع الميزانية");
+}
+
+function applyPreset(key) {
+  const p = BUDGET_PRESETS[key].pcts;
+  const base = defaultBudget(key);
+  // نحافظ على البنود الأساسية الثلاثة ونطبّق النسب
+  state.budget = base.map((b) => {
+    const existing = state.budget.find((x) => x.id === b.id);
+    return existing ? { ...existing, pct: p[b.id] } : b;
+  });
+  normalizeState(state);
+  saveState();
+  render();
+}
+
+function setBucketPct(id, v, el) {
+  const b = state.budget.find((x) => x.id === id);
+  if (!b) return;
+  b.pct = Number(v);
+  saveState();
+  // تحديث فوري خفيف بدون إعادة رسم كامل أثناء السحب
+  const pctEl = el?.closest(".bucket")?.querySelector(".bucket-pct");
+  if (pctEl) pctEl.textContent = `${b.pct}%`;
+}
+
+function addBucket() {
+  const name = prompt("اسم البند الجديد (مثال: سفر، صدقة، تعليم):");
+  if (!name || !name.trim()) return;
+  const used = state.budget.map((b) => b.color);
+  const color = BUCKET_COLORS.find((c) => !used.includes(c)) || BUCKET_COLORS[state.budget.length % BUCKET_COLORS.length];
+  const isSave = confirm("هل هذا بند ادخار؟ (موافق = ادخار، إلغاء = صرف)");
+  state.budget.push({ id: uid(), name: name.trim(), hint: "", icon: isSave ? "◆" : "●", color, pct: 0, kind: isSave ? "save" : "spend" });
+  saveState();
+  render();
+  showToast("أُضيف البند — اسحب الشريط لتحديد نسبته");
+}
+
+function renameBucket(id) {
+  const b = state.budget.find((x) => x.id === id);
+  if (!b) return;
+  const name = prompt("اسم البند:", b.name);
+  if (name && name.trim()) {
+    b.name = name.trim();
+    saveState();
+    render();
+  }
+}
+
+function deleteBucket(id) {
+  const b = state.budget.find((x) => x.id === id);
+  if (!b || state.budget.length <= 1) return;
+  if (!confirm(`حذف بند «${b.name}»؟ ستنتقل حركاته إلى البند الأول.`)) return;
+  state.budget = state.budget.filter((x) => x.id !== id);
+  normalizeState(state);
   saveState();
   render();
 }

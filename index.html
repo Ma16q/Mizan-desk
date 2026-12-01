@@ -104,13 +104,13 @@
         <button class="btn-close" id="closeQuickModal">✕</button>
       </div>
       <form id="quickForm" class="modal-form">
-        <input id="qText" class="nasaq-input lg" placeholder="ما الذي ترغب بإنجازه أو تدوينه الآن؟" required />
+        <input id="qText" class="field-input lg" placeholder="ما الذي ترغب بإنجازه أو تدوينه الآن؟" required />
         <div class="form-row-grid">
-          <select id="qType" class="nasaq-input">
+          <select id="qType" class="field-input">
             <option value="task">مهمة لليوم</option>
             <option value="idea">بنك الأفكار والمشاريع</option>
           </select>
-          <select id="qEnergy" class="nasaq-input">
+          <select id="qEnergy" class="field-input">
             <option value="high">⚡ طاقة عالية (تركيز عميق)</option>
             <option value="medium" selected>🎯 طاقة متوسطة (معتاد)</option>
             <option value="low">🍃 طاقة منخفضة (خفيفة)</option>
@@ -131,19 +131,19 @@
       <form id="profileForm" class="modal-form">
         <label class="field-item">
           <span>اسمك</span>
-          <input id="pName" class="nasaq-input" required />
+          <input id="pName" class="field-input" required />
         </label>
         <label class="field-item">
           <span>عنوان المساحة</span>
-          <input id="pAppName" class="nasaq-input" required />
+          <input id="pAppName" class="field-input" required />
         </label>
         <label class="field-item">
           <span>المجال / الطموح الحالي</span>
-          <input id="pRole" class="nasaq-input" />
+          <input id="pRole" class="field-input" />
         </label>
         <label class="field-item">
           <span>ساعات العمل العميق المستهدفة يومياً</span>
-          <input id="pHours" class="nasaq-input" type="number" min="1" max="16" step="0.5" />
+          <input id="pHours" class="field-input" type="number" min="1" max="16" step="0.5" />
         </label>
         <button type="submit" class="btn-accent full">حفظ التغييرات</button>
       </form>

@@ -1,6 +1,6 @@
 # Mizan Desk (مكتب ميزان) — Beta
 
-> **Mizan Desk** is a calm, high-performance personal workspace inspired by modern Saudi & Apple-grade productivity tools (like [Nasaq](https://nasaq.pro/)). It bridges the gap between academic rigor, high-leverage side projects, mindful wellness habits, and financial clarity.
+> **Mizan Desk** is a calm, high-performance personal workspace. It bridges the gap between academic rigor, high-leverage side projects, mindful wellness habits, and financial clarity.
 
 ---
 
@@ -14,7 +14,7 @@
 ---
 
 ### المميزات الرئيسية (Key Highlights)
-- ⚡ **تصميم مستوحى من نسق و Linear**: هدوء بصري، تباين ناعم، خطوط عربية مدروسة، وتجاوب فوري.
+- ⚡ **تصميم هادئ ونظيف**: هدوء بصري، تباين ناعم، خطوط عربية مدروسة، وتجاوب فوري.
 - ⏱ **مؤقت تركيز عميق (Focus Session)**: مدمج مباشرة في الواجهة مع ربط بالمهام وحساب الدقائق تلقائياً.
 - 🔋 **فرز المهام حسب طاقتك الحالية**: (طاقة عالية ⚡ / تركيز متوسط 🎯 / خفيفة 🍃).
 - ☁ **مزامنة مجانية وسرية عبر GitHub Gist**: اربط اللابتوب بالجوال برابط فوري دون خوادم وسيطة.
