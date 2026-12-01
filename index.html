@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ميزان ديسك" />
-  <title>مكتب ميزان — Mizan Desk (Beta)</title>
+  <meta name="apple-mobile-web-app-title" content="ميزان" />
+  <title>ميزان — مساحتك المتزنة</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -28,12 +28,14 @@
     <div class="topbar-inner">
       <div class="brand" onclick="setView('home')">
         <div class="brand-glyph">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M12 3v18M3 9l9-6 9 6M6 14a3 3 0 0 0 6 0M12 14a3 3 0 0 0 6 0"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M4.5 8h15M12 10.4V18M8.6 19h6.8"/>
+            <path d="M3.4 11.2h5.2a2.6 2.6 0 0 1-5.2 0z M15.4 11.2h5.2a2.6 2.6 0 0 1-5.2 0z" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="8" r="2.2" fill="var(--bg-base)" stroke="var(--accent-cyan)" stroke-width="1.6"/>
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">مِيزَان <span class="brand-accent">دِيسْك</span></span>
+          <span class="brand-title">مِيزَان</span>
           <span class="beta-badge">BETA</span>
         </div>
       </div>
@@ -58,9 +60,9 @@
           <span class="live-dot"></span>
           <span id="syncBadgeText">محلي</span>
         </span>
-        <button class="action-btn" id="quickAddTopBtn" title="التقاط سريع (Ctrl + K)">
-          <kbd class="key-shortcut">⌘K</kbd>
-          <span>سريع</span>
+        <button class="action-btn" id="quickAddTopBtn" title="إضافة مهمة أو فكرة بسرعة">
+          <span class="plus-ico">＋</span>
+          <span class="qa-label">إضافة سريعة</span>
         </button>
         <button class="action-icon" id="themeBtn" title="تبديل الإضاءة">◐</button>
         <button class="action-icon" id="profileBtn" title="الملف والتخصيص">
@@ -99,7 +101,7 @@
       <div class="modal-header">
         <div class="modal-title-wrap">
           <span class="cmd-icon">⚡</span>
-          <h3>التقاط سريع للتركيز</h3>
+          <h3>إضافة سريعة</h3>
         </div>
         <button class="btn-close" id="closeQuickModal">✕</button>
       </div>
@@ -116,7 +118,7 @@
             <option value="low">🍃 طاقة منخفضة (خفيفة)</option>
           </select>
         </div>
-        <button type="submit" class="btn-accent full">إضافة للمكتب</button>
+        <button type="submit" class="btn-accent full">إضافة</button>
       </form>
     </div>
   </div>
@@ -125,7 +127,7 @@
   <div id="profileModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>تخصيص مكتب ميزان</h3>
+        <h3>تخصيص ميزان</h3>
         <button class="btn-close" id="closeProfileModal">✕</button>
       </div>
       <form id="profileForm" class="modal-form">

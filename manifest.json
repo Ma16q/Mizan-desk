@@ -1,13 +1,13 @@
 {
-  "name": "مكتب ميزان — Mizan Desk",
-  "short_name": "ميزان ديسك",
+  "name": "ميزان — Mizan",
+  "short_name": "ميزان",
   "description": "مساحة إنتاجية شخصية مستلهمة من التوازن بين الدراسة، المشاريع، جودة الحياة، والمال.",
   "start_url": "./index.html",
   "display": "standalone",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
   "orientation": "portrait-primary",
   "icons": [
     {

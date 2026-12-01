@@ -1,5 +1,5 @@
 // ============================================================================
-// مكتب ميزان (Mizan Desk) — الفلسفة والتفاعل
+// ميزان (Mizan) — مساحة شخصية متزنة للعمل العميق والحياة والمال
 // مساحة هادئة للتوازن والعمل العميق
 // ============================================================================
 
@@ -66,12 +66,12 @@ function getDefaultData() {
     theme: "dark",
     profile: {
       name: "محمد",
-      appName: "مكتب ميزان",
+      appName: "ميزان",
       role: "هندسة برمجيات & بناء منتجات رقمية",
       dailyHours: 4,
     },
     tasks: [
-      { id: uid(), date: today, title: "تطوير الواجهة الأمامية لمشروع Mizan Desk", category: "projects", energy: "high", estMin: 50, focusMin: 25, done: false },
+      { id: uid(), date: today, title: "تطوير الواجهة الأمامية لمشروع ميزان", category: "projects", energy: "high", estMin: 50, focusMin: 25, done: false },
       { id: uid(), date: today, title: "مراجعة تلخيص الحوسبة المتوازية للأسبوع", category: "study", energy: "medium", estMin: 30, focusMin: 0, done: false },
       { id: uid(), date: today, title: "أذكار المساء ومشي خفيف 20 دقيقة", category: "wellness", energy: "low", estMin: 20, focusMin: 0, done: true },
     ],
@@ -131,6 +131,8 @@ function defaultBudget(presetKey) {
 function normalizeState(s) {
   const today = toDateKey();
   if (!Array.isArray(s.budget) || !s.budget.length) s.budget = defaultBudget("503020");
+  if (s.profile && s.profile.appName === "مكتب ميزان") s.profile.appName = "ميزان";
+  if (!Array.isArray(s.ideas)) s.ideas = [];
   if (!s.reelsByDate) s.reelsByDate = {};
   if (!s.reelsLimitMinutes) s.reelsLimitMinutes = 30;
   if (typeof s.monthlyIncome !== "number") s.monthlyIncome = Number(s.monthlyIncome) || 0;
@@ -227,8 +229,8 @@ function toggleTheme() {
 }
 
 function syncHeaderState() {
-  const appName = state.profile.appName || "مكتب ميزان";
-  document.title = `${appName} (Beta) — مساحتك الشخصية`;
+  const appName = state.profile.appName || "ميزان";
+  document.title = `${appName} — مساحتك المتزنة`;
 
   const badge = document.getElementById("syncBadge");
   const text = document.getElementById("syncBadgeText");
@@ -301,7 +303,7 @@ async function syncPull(silent = false) {
       syncCfg.lastSync = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
       saveSyncCfg();
       render();
-      if (!silent) showToast("تم تحديث مكتبك من السحابة ✓");
+      if (!silent) showToast("تم التحديث من السحابة ✓");
     }
   } catch {
     if (!silent) showToast("تعذر الاتصال بالسحابة");
@@ -387,7 +389,7 @@ function toggleTimer() {
         saveState();
         showToast(`إنجاز عظيم! أتممت ${timerDuration} دقيقة تركيز`);
       } else {
-        showToast("انتهت استراحتك، جاهز لخطوة جديدة في مكتبك!");
+        showToast("انتهت استراحتك، جاهز لخطوة جديدة!");
       }
       timerRemaining = timerDuration * 60;
       render();
@@ -555,7 +557,7 @@ function renderHomeView() {
           </div>
           <div class="timer-session-pills">
             <button class="session-pill ${timerDuration === 25 && !timerBreak ? "active" : ""}" onclick="setTimerSession(25,false)">تركيز ٢٥</button>
-            <button class="session-pill ${timerDuration === 50 && !timerBreak ? "active" : ""}" onclick="setTimerSession(50,false)">تدفق عميق ٥٠</button>
+            <button class="session-pill ${timerDuration === 50 && !timerBreak ? "active" : ""}" onclick="setTimerSession(50,false)">انغماس ٥٠</button>
             <button class="session-pill break ${timerBreak ? "active" : ""}" onclick="setTimerSession(5,true)">استراحة ٥</button>
           </div>
 
@@ -572,7 +574,7 @@ function renderHomeView() {
             </svg>
             <div class="timer-hud">
               <div id="hudDigits" class="hud-digits">${fmtMMSS(timerRemaining)}</div>
-              <span class="hud-sub">${timerBreak ? "استراحة شحن" : "جلسة تدفق"}</span>
+              <span class="hud-sub">${timerBreak ? "استراحة" : timerDuration >= 50 ? "انغماس" : "تركيز"}</span>
             </div>
           </div>
 
@@ -619,75 +621,166 @@ function renderHomeView() {
 }
 
 // ---------------- 2. PLANS & STUDY VIEW ----------------
+function areaInfo(area) {
+  if (CATEGORIES[area]) return CATEGORIES[area];
+  const byLabel = Object.values(CATEGORIES).find((c) => c.label === area);
+  return byLabel || { label: area || "عام", cls: "projects" };
+}
+
+function progressStage(p) {
+  if (p >= 100) return { label: "منجز ✓", cls: "wellness" };
+  if (p >= 70) return { label: "قريب", cls: "projects" };
+  if (p >= 30) return { label: "في الطريق", cls: "study" };
+  return { label: "بداية", cls: "career" };
+}
+
+function progressRing(p, color) {
+  const r = 22;
+  const c = 2 * Math.PI * r;
+  return `
+    <div class="mini-ring">
+      <svg viewBox="0 0 56 56">
+        <circle cx="28" cy="28" r="${r}" class="mini-ring-track" />
+        <circle cx="28" cy="28" r="${r}" class="mini-ring-fill" style="stroke:${color}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p / 100)}" />
+      </svg>
+      <span>${p}<small>%</small></span>
+    </div>`;
+}
+
+function stepsBar(kind, id, p) {
+  let html = `<div class="steps" role="group" aria-label="التقدم">`;
+  for (let i = 1; i <= 10; i++) {
+    html += `<button class="step ${i * 10 <= p ? "on" : ""}" title="${i * 10}%" onclick="setProgress('${kind}','${id}',${i * 10})"></button>`;
+  }
+  return html + `</div>`;
+}
+
+const AREA_RING = { projects: "#7cc4ff", study: "#a99bff", career: "#ffb38a", wellness: "#5fe3ab", finances: "#ff8fa3" };
+
 function renderPlansView() {
+  const goals = state.goals;
+  const avg = goals.length ? Math.round(goals.reduce((s, g) => s + g.progress, 0) / goals.length) : 0;
+  const doneGoals = goals.filter((g) => g.progress >= 100).length;
+  const avgCourse = state.courses.length ? Math.round(state.courses.reduce((s, c) => s + c.progress, 0) / state.courses.length) : 0;
+
   return `
     <section class="desk-hero">
       <div>
         <h1 class="desk-greeting"><span class="hl">المشاريع</span> و<span class="hl lilac">الدراسة</span></h1>
-        <p class="desk-greeting-sub">بناء المستقبل الأكاديمي والمهني برؤية متزنة</p>
+        <p class="desk-greeting-sub">أهداف واضحة، خطوات صغيرة، وتقدّم تشوفه بعينك</p>
+      </div>
+      <div class="balance-ticker">
+        <div class="ticker-item"><span class="ticker-label">أهداف نشطة</span><span class="ticker-val">${goals.length - doneGoals}</span></div>
+        <div class="ticker-item"><span class="ticker-label">متوسط الأهداف</span><span class="ticker-val">${avg}%</span></div>
+        <div class="ticker-item"><span class="ticker-label">متوسط المواد</span><span class="ticker-val">${avgCourse}%</span></div>
       </div>
     </section>
 
     <div class="bento-grid">
-      <!-- Goals Column -->
+      <!-- Goals -->
       <div class="bento-card">
         <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon">◎</span><span>الأهداف الاستراتيجية</span></div>
+          <div class="card-headline"><span class="headline-icon">◎</span><span>الأهداف الكبيرة</span></div>
+          <span class="card-sub">${doneGoals}/${goals.length} منجز</span>
         </div>
         <form class="task-composer" onsubmit="handleAddGoal(event)">
-          <input id="gTitle" class="field-input lg" placeholder="عنوان الهدف الكبير..." required />
-          <input id="gArea" class="field-input" placeholder="المجال" value="المشاريع" style="width:120px" />
+          <input id="gTitle" class="field-input lg" placeholder="هدف جديد… مثال: إطلاق نسخة الجوال" required />
+          <select id="gArea" class="field-input">
+            ${Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}">${c.label}</option>`).join("")}
+          </select>
           <button type="submit" class="btn-accent">+</button>
         </form>
-        <div class="task-stream">
-          ${state.goals
-            .map(
-              (g) => `
-            <div style="padding:14px 0;border-bottom:1px solid var(--border-subtle);">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>${esc(g.title)}</strong>
-                <button class="tool-icon-btn" onclick="deleteGoal('${g.id}')">✕</button>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:6px;">
-                <span class="pill-tag projects">${esc(g.area)}</span>
-                <span style="font-weight:700;">${g.progress}%</span>
-              </div>
-              <div class="bar-track-wrap"><div class="bar-fill-track" style="width:${g.progress}%"></div></div>
-              <input type="range" min="0" max="100" value="${g.progress}" oninput="updateGoal('${g.id}',this.value)" style="width:100%;accent-color:var(--accent-cyan);" />
-            </div>`
-            )
-            .join("")}
+        <div class="goal-grid">
+          ${
+            goals.length
+              ? goals
+                  .map((g) => {
+                    const a = areaInfo(g.area);
+                    const st = progressStage(g.progress);
+                    return `
+              <div class="goal-tile ${g.progress >= 100 ? "complete" : ""}">
+                <div class="goal-top">
+                  ${progressRing(g.progress, AREA_RING[a.cls] || AREA_RING.projects)}
+                  <div class="goal-meta">
+                    <div class="goal-title">${esc(g.title)}</div>
+                    <div class="task-tags-row">
+                      <span class="pill-tag ${a.cls}">${esc(a.label)}</span>
+                      <span class="pill-tag ${st.cls}">${st.label}</span>
+                    </div>
+                  </div>
+                  <button class="tool-icon-btn goal-del" onclick="deleteGoal('${g.id}')" title="حذف">✕</button>
+                </div>
+                ${stepsBar("goal", g.id, g.progress)}
+              </div>`;
+                  })
+                  .join("")
+              : `<div class="empty-state-notice">ابدأ بهدف واحد واضح.</div>`
+          }
         </div>
       </div>
 
-      <!-- Courses Column -->
-      <div class="bento-card">
-        <div class="card-title-row">
-          <div class="card-headline"><span class="headline-icon lilac">▤</span><span>المواد والمهارات</span></div>
+      <div class="stack">
+        <!-- Courses -->
+        <div class="bento-card">
+          <div class="card-title-row">
+            <div class="card-headline"><span class="headline-icon lilac">▤</span><span>المواد والمهارات</span></div>
+          </div>
+          <form class="task-composer" onsubmit="handleAddCourse(event)">
+            <input id="cTitle" class="field-input lg" placeholder="مادة أو مهارة…" required />
+            <input id="cSrc" class="field-input" placeholder="الجهة" value="الجامعة" style="width:96px" />
+            <button type="submit" class="btn-accent">+</button>
+          </form>
+          <div class="course-list">
+            ${
+              state.courses.length
+                ? state.courses
+                    .map(
+                      (c) => `
+              <div class="course-row">
+                <div class="course-head">
+                  <div class="task-details">
+                    <div class="task-title-text">${esc(c.title)}</div>
+                    <span class="card-sub">${esc(c.source)}</span>
+                  </div>
+                  <span class="course-pct">${c.progress}%</span>
+                  <button class="tool-icon-btn" onclick="deleteCourse('${c.id}')" title="حذف">✕</button>
+                </div>
+                ${stepsBar("course", c.id, c.progress)}
+              </div>`
+                    )
+                    .join("")
+                : `<div class="empty-state-notice">أضف مادة تتابع تقدمك فيها.</div>`
+            }
+          </div>
         </div>
-        <form class="task-composer" onsubmit="handleAddCourse(event)">
-          <input id="cTitle" class="field-input lg" placeholder="مادة أو مهارة تقنية..." required />
-          <input id="cSrc" class="field-input" placeholder="الجهة" value="الجامعة" style="width:110px" />
-          <button type="submit" class="btn-accent">+</button>
-        </form>
-        <div class="task-stream">
-          ${state.courses
-            .map(
-              (c) => `
-            <div style="padding:14px 0;border-bottom:1px solid var(--border-subtle);">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>${esc(c.title)}</strong>
-                <button class="tool-icon-btn" onclick="deleteCourse('${c.id}')">✕</button>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:6px;">
-                <span class="pill-tag study">${esc(c.source)}</span>
-                <span style="font-weight:700;">${c.progress}%</span>
-              </div>
-              <div class="bar-track-wrap"><div class="bar-fill-track" style="width:${c.progress}%;background:linear-gradient(90deg, #10b981, #06b6d4);"></div></div>
-              <input type="range" min="0" max="100" value="${c.progress}" oninput="updateCourse('${c.id}',this.value)" style="width:100%;accent-color:var(--accent-emerald);" />
-            </div>`
-            )
-            .join("")}
+
+        <!-- Ideas bank -->
+        <div class="bento-card">
+          <div class="card-title-row">
+            <div class="card-headline"><span class="headline-icon peach">✧</span><span>بنك الأفكار</span></div>
+            <span class="card-sub">${state.ideas.length} فكرة</span>
+          </div>
+          <form class="task-composer" onsubmit="handleAddIdea(event)">
+            <input id="iText" class="field-input lg" placeholder="فكرة مشروع أو ميزة…" required />
+            <button type="submit" class="btn-accent">+</button>
+          </form>
+          <div class="idea-list">
+            ${
+              state.ideas.length
+                ? state.ideas
+                    .map(
+                      (i) => `
+              <div class="idea-row">
+                <span class="idea-dot"></span>
+                <div class="task-details task-title-text" style="font-weight:500">${esc(i.text)}</div>
+                <button class="chip-btn" onclick="ideaToTask('${i.id}')" title="حوّلها لمهمة اليوم">← مهمة</button>
+                <button class="tool-icon-btn" onclick="deleteIdea('${i.id}')" title="حذف">✕</button>
+              </div>`
+                    )
+                    .join("")
+                : `<div class="empty-state-notice">أفكارك السريعة تنحفظ هنا.</div>`
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -988,7 +1081,7 @@ function renderSyncView() {
           <span class="pill-tag ${syncCfg.gistId ? "wellness" : "career"}">${syncCfg.gistId ? "مفعلة ومتصلة" : "غير مربوطة"}</span>
         </div>
         <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:16px;">
-          أنشئ Personal Access Token من GitHub بصلاحية <code>gist</code> فقط. سيتم حفظ بيانات مكتب ميزان تلقائياً عند أي تعديل في Gist سري خاص بك.
+          أنشئ Personal Access Token من GitHub بصلاحية <code>gist</code> فقط. سيتم حفظ بياناتك تلقائياً عند أي تعديل في Gist سري خاص بك.
         </p>
         <form class="modal-form" onsubmit="handleSaveSync(event)">
           <label class="field-item">
@@ -1072,23 +1165,22 @@ function deleteTask(id) {
 
 function handleAddGoal(e) {
   e.preventDefault();
-  state.goals.unshift({
-    id: uid(),
-    title: document.getElementById("gTitle").value.trim(),
-    area: document.getElementById("gArea").value.trim() || "المشاريع",
-    progress: 20,
-  });
+  const title = document.getElementById("gTitle").value.trim();
+  if (!title) return;
+  state.goals.unshift({ id: uid(), title, area: document.getElementById("gArea").value, progress: 0 });
   saveState();
   render();
 }
 
-function updateGoal(id, v) {
-  const g = state.goals.find((x) => x.id === id);
-  if (g) {
-    g.progress = Number(v);
-    saveState();
-    render();
-  }
+function setProgress(kind, id, v) {
+  const list = kind === "goal" ? state.goals : state.courses;
+  const item = list.find((x) => x.id === id);
+  if (!item) return;
+  // الضغط على آخر خطوة مفعّلة يرجعها خطوة للخلف
+  item.progress = item.progress === v ? v - 10 : v;
+  saveState();
+  render();
+  if (kind === "goal" && item.progress === 100) showToast("هدف منجز 🎉");
 }
 
 function deleteGoal(id) {
@@ -1109,17 +1201,33 @@ function handleAddCourse(e) {
   render();
 }
 
-function updateCourse(id, v) {
-  const c = state.courses.find((x) => x.id === id);
-  if (c) {
-    c.progress = Number(v);
-    saveState();
-    render();
-  }
-}
-
 function deleteCourse(id) {
   state.courses = state.courses.filter((x) => x.id !== id);
+  saveState();
+  render();
+}
+
+function handleAddIdea(e) {
+  e.preventDefault();
+  const text = document.getElementById("iText").value.trim();
+  if (!text) return;
+  state.ideas.unshift({ id: uid(), text });
+  saveState();
+  render();
+}
+
+function ideaToTask(id) {
+  const idea = state.ideas.find((x) => x.id === id);
+  if (!idea) return;
+  state.tasks.unshift({ id: uid(), date: toDateKey(), title: idea.text, category: "projects", energy: "medium", estMin: 25, focusMin: 0, done: false });
+  state.ideas = state.ideas.filter((x) => x.id !== id);
+  saveState();
+  render();
+  showToast("انتقلت الفكرة لمهام اليوم ✓");
+}
+
+function deleteIdea(id) {
+  state.ideas = state.ideas.filter((x) => x.id !== id);
   saveState();
   render();
 }
@@ -1279,7 +1387,7 @@ function importBackupJSON(e) {
       state = { ...getDefaultData(), ...JSON.parse(r.result) };
       saveState();
       render();
-      showToast("تم استيراد نسخة مكتبك بنجاح ✓");
+      showToast("تم استيراد النسخة بنجاح ✓");
     } catch {
       showToast("ملف النسخة غير صالح");
     }
@@ -1292,7 +1400,7 @@ function resetAllData() {
   state = getDefaultData();
   saveState();
   render();
-  showToast("تمت إعادة ضبط المكتب");
+  showToast("تمت إعادة الضبط");
 }
 
 // ============================================================================
@@ -1347,7 +1455,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("quickModal").classList.add("hidden");
     saveState();
     render();
-    showToast("أُضيفت المهمة إلى مكتب ميزان ⚡");
+    showToast("أُضيفت ✓");
   });
 
   // Profile Modal
@@ -1364,13 +1472,13 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("profileForm").addEventListener("submit", (e) => {
     e.preventDefault();
     state.profile.name = document.getElementById("pName").value.trim() || "محمد";
-    state.profile.appName = document.getElementById("pAppName").value.trim() || "مكتب ميزان";
+    state.profile.appName = document.getElementById("pAppName").value.trim() || "ميزان";
     state.profile.role = document.getElementById("pRole").value.trim();
     state.profile.dailyHours = Number(document.getElementById("pHours").value) || 4;
     saveState();
     document.getElementById("profileModal").classList.add("hidden");
     render();
-    showToast("تم تحديث بيانات مكتبك");
+    showToast("تم تحديث بياناتك");
   });
 
   render();
