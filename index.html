@@ -2,157 +2,93 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ميزان</title>
+  <meta name="description" content="كل شي تنجزه ينزل وزنه في كفّة الشغل أو كفّة الحياة. مهام وتركيز وعادات ومال في مكان واحد، وبياناتك على جهازك." />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ميزان، شوف يومك وين مايل" />
+  <meta property="og:description" content="كل شي تنجزه ينزل وزنه في كفّة الشغل أو كفّة الحياة." />
+  <meta property="og:url" content="https://ma16q.github.io/Mizan-desk/" />
+  <meta property="og:image" content="https://ma16q.github.io/Mizan-desk/images/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ميزان" />
-  <title>ميزان — مساحتك المتزنة</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Before first paint, so light-theme users never see a dark flash.
+    try {
+      const s = JSON.parse(location.search.includes("demo") ? sessionStorage.getItem("mizan_demo") : localStorage.getItem("mizan_desk_v3"));
+      if (s && s.theme === "light") document.documentElement.dataset.theme = "light";
+    } catch {}
+  </script>
 </head>
 <body>
-  <!-- Ambient Atmospheric Glows -->
-  <div class="ambient-mesh">
-    <div class="mesh-blob blob-1"></div>
-    <div class="mesh-blob blob-2"></div>
+  <a class="skip" href="#app">تخطَّ إلى المحتوى</a>
+  <div id="demoBar" class="demo-bar" hidden>
+    <span>نسخة تجريبية ببيانات وهمية، جرّب فيها على راحتك</span>
+    <a href="./">ابدأ مساحتك</a>
+    <a href="about.html">عن المشروع</a>
   </div>
 
-  <!-- Glass Top Navigation -->
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand" onclick="setView('home')">
-        <div class="brand-glyph">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-            <path d="M4.5 8h15M12 10.4V18M8.6 19h6.8"/>
-            <path d="M3.4 11.2h5.2a2.6 2.6 0 0 1-5.2 0z M15.4 11.2h5.2a2.6 2.6 0 0 1-5.2 0z" fill="currentColor" stroke="none"/>
-            <circle cx="12" cy="8" r="2.2" fill="var(--bg-base)" stroke="var(--accent-cyan)" stroke-width="1.6"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">مِيزَان</span>
-          <span class="beta-badge">BETA</span>
-        </div>
-      </div>
-
-      <nav class="nav-segment" id="desktopNav">
-        <button class="nav-btn active" data-view="home">
-          <span class="btn-dot"></span>الرئيسية
-        </button>
-        <button class="nav-btn" data-view="plans">
-          <span class="btn-dot"></span>المشاريع والدراسة
-        </button>
-        <button class="nav-btn" data-view="life">
-          <span class="btn-dot"></span>الحياة والمال
-        </button>
-        <button class="nav-btn" data-view="sync">
-          <span class="btn-dot"></span>المزامنة والسحابة
-        </button>
-      </nav>
-
-      <div class="topbar-actions">
-        <span class="cloud-pill" id="syncBadge" onclick="setView('sync')" title="حالة المزامنة السحابية">
-          <span class="live-dot"></span>
-          <span id="syncBadgeText">محلي</span>
-        </span>
-        <button class="action-btn" id="quickAddTopBtn" title="إضافة مهمة أو فكرة بسرعة">
-          <span class="plus-ico">＋</span>
-          <span class="qa-label">إضافة سريعة</span>
-        </button>
-        <button class="action-icon" id="themeBtn" title="تبديل الإضاءة">◐</button>
-        <button class="action-icon" id="profileBtn" title="الملف والتخصيص">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
-        </button>
-      </div>
+    <a class="brand" href="#home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M5 9H27M16 9V27M11 27H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M1.500 14H13.500A6 6 0 0 1 1.500 14Z" fill="var(--mint)"/><path d="M18.500 14H30.500A6 6 0 0 1 18.500 14Z" fill="var(--sky)"/>
+        <circle cx="16" cy="9" r="3.200" fill="var(--brass)"/>
+      </svg>
+      <span id="brandName">ميزان</span>
+    </a>
+    <nav class="nav" aria-label="الأقسام">
+      <a href="#home" data-view="home">الرئيسية</a>
+      <a href="#plans" data-view="plans">المشاريع</a>
+      <a href="#life" data-view="life">المال والعادات</a>
+      <a href="#sync" data-view="sync">المزامنة</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="btn small" data-act="capture" aria-label="إضافة سريعة"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span class="wide">إضافة سريعة</span></button>
+      <button class="icon-btn" id="themeBtn" data-act="theme" aria-label="تبديل المظهر" title="تبديل المظهر"></button>
+      <button class="icon-btn" data-act="profile" aria-label="مساحتك" title="مساحتك"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></button>
     </div>
   </header>
 
-  <!-- Main Canvas -->
-  <main class="main-canvas" id="appRoot"></main>
+  <main id="app" tabindex="-1"></main>
 
-  <!-- Mobile Floating Tabbar -->
-  <nav class="mobile-nav" id="mobileTabbar">
-    <button class="m-tab active" data-view="home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span>الرئيسية</span>
-    </button>
-    <button class="m-tab" data-view="plans">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-      <span>المشاريع</span>
-    </button>
-    <button class="m-tab" data-view="life">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      <span>الحياة</span>
-    </button>
-    <button class="m-tab" data-view="sync">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-      <span>مزامنة</span>
-    </button>
+  <nav class="tabbar" aria-label="الأقسام">
+    <a href="#home" data-view="home"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/></svg>الرئيسية</a>
+    <a href="#plans" data-view="plans"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>المشاريع</a>
+    <a href="#life" data-view="life"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3"/><path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>المال</a>
+    <a href="#sync" data-view="sync"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M17.500 19H9a7 7 0 1 1 6.700-9h1.800a4.500 4.500 0 1 1 0 9z"/></svg>المزامنة</a>
   </nav>
 
-  <!-- Quick Command Modal (Cmd+K / Ctrl+K) -->
-  <div id="quickModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="cmd-icon">⚡</span>
-          <h3>إضافة سريعة</h3>
-        </div>
-        <button class="btn-close" id="closeQuickModal">✕</button>
-      </div>
-      <form id="quickForm" class="modal-form">
-        <input id="qText" class="field-input lg" placeholder="ما الذي ترغب بإنجازه أو تدوينه الآن؟" required />
-        <div class="form-row-grid">
-          <select id="qType" class="field-input">
-            <option value="task">مهمة لليوم</option>
-            <option value="idea">بنك الأفكار والمشاريع</option>
-          </select>
-          <select id="qEnergy" class="field-input">
-            <option value="high">⚡ طاقة عالية (تركيز عميق)</option>
-            <option value="medium" selected>🎯 طاقة متوسطة (معتاد)</option>
-            <option value="low">🍃 طاقة منخفضة (خفيفة)</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-accent full">إضافة</button>
-      </form>
-    </div>
-  </div>
+  <dialog id="capture" class="capture" aria-label="إضافة سريعة">
+    <input role="combobox" aria-expanded="true" aria-controls="captureList" aria-label="اكتب اللي في بالك" placeholder="اكتب اللي في بالك" autocomplete="off" enterkeyhint="done" />
+    <div id="captureList" role="listbox" aria-label="النتائج"></div>
+  </dialog>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" class="toast" popover="manual" role="status"></div>
 
-  <!-- Profile Modal -->
-  <div id="profileModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>تخصيص ميزان</h3>
-        <button class="btn-close" id="closeProfileModal">✕</button>
-      </div>
-      <form id="profileForm" class="modal-form">
-        <label class="field-item">
-          <span>اسمك</span>
-          <input id="pName" class="field-input" required />
-        </label>
-        <label class="field-item">
-          <span>عنوان المساحة</span>
-          <input id="pAppName" class="field-input" required />
-        </label>
-        <label class="field-item">
-          <span>المجال / الطموح الحالي</span>
-          <input id="pRole" class="field-input" />
-        </label>
-        <label class="field-item">
-          <span>ساعات العمل العميق المستهدفة يومياً</span>
-          <input id="pHours" class="field-input" type="number" min="1" max="16" step="0.5" />
-        </label>
-        <button type="submit" class="btn-accent full">حفظ التغييرات</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-  <script src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script>
+    // Browsers refuse ES modules from a double-clicked file, so say that instead of showing a blank page.
+    if (location.protocol === "file:") {
+      document.getElementById("app").innerHTML = '<section class="card"><h1>افتح ميزان من رابطه</h1><p class="lead">المتصفح ما يشغّل التطبيق من ملف على الجهاز. افتح <a href="https://ma16q.github.io/Mizan-desk/">ma16q.github.io/Mizan-desk</a></p><button class="btn" id="rescue">تصدير البيانات المحفوظة هنا</button></section>';
+      document.getElementById("rescue").onclick = function () {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([localStorage.getItem("mizan_desk_v3") || "{}"], { type: "application/json" }));
+        a.download = "mizan-backup.json";
+        a.click();
+      };
+    }
+  </script>
 </body>
 </html>

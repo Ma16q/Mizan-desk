@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ميزان، شوف يومك وين مايل</title>
+  <meta name="description" content="تطبيق عربي يحط كل شي تنجزه في كفّة الشغل أو كفّة الحياة. مبني بدون مكتبات ويشتغل بدون إنترنت." />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ميزان، شوف يومك وين مايل" />
+  <meta property="og:description" content="كل شي تنجزه ينزل وزنه في كفّة الشغل أو كفّة الحياة." />
+  <meta property="og:url" content="https://ma16q.github.io/Mizan-desk/about.html" />
+  <meta property="og:image" content="https://ma16q.github.io/Mizan-desk/images/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="about.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M5 9H27M16 9V27M11 27H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M1.500 14H13.500A6 6 0 0 1 1.500 14Z" fill="var(--mint)"/><path d="M18.500 14H30.500A6 6 0 0 1 18.500 14Z" fill="var(--sky)"/>
+        <circle cx="16" cy="9" r="3.200" fill="var(--brass)"/>
+      </svg>
+      <span>ميزان</span>
+    </a>
+    <nav class="nav" aria-label="الصفحة"><a href="#capture">المميزات</a><a href="#build">كيف انبنى</a><a href="https://github.com/Ma16q/Mizan-desk">الكود</a></nav>
+    <div class="topbar-actions"><a class="btn small" href="index.html?demo">جرّبه</a></div>
+  </header>
+
+  <main class="about">
+    <section class="hero">
+      <div>
+        <h1>يومك له وزن</h1>
+        <p class="lead">كل شي تنجزه ينزل في كفّة الشغل أو كفّة الحياة. تشوف يومك وين مال، ووش الخطوة اللي توزنه.</p>
+        <div class="actions">
+          <a class="btn primary" href="index.html?demo">جرّبه ببيانات تجريبية</a>
+          <a class="btn" href="./">ابدأ مساحتك</a>
+        </div>
+      </div>
+      <div class="hero-scale">
+        <div id="heroScale"></div>
+        <p id="heroVerdict" class="verdict" role="status"></p>
+        <div class="weights" id="heroWeights">
+          <div role="group" aria-label="كفّة الحياة" data-side="life"></div>
+          <div role="group" aria-label="كفّة الشغل" data-side="work"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="capture">
+      <div>
+        <h2>اكتبها بكلامك</h2>
+        <p class="lead">سطر واحد يكفي. ميزان يفهم إذا كانت مهمة أو مصروف أو فكرة، ويعرف اليوم والمدة والبند. جرّب هنا:</p>
+      </div>
+      <div class="try card">
+        <input class="input" id="tryInput" value="قهوة 18 ريال" aria-label="اكتب أي شي" autocomplete="off" />
+        <dl id="tryResult" aria-live="polite"></dl>
+        <div class="examples" id="tryExamples"></div>
+      </div>
+    </section>
+
+    <section class="feature wide">
+      <div>
+        <h2>تعرف كم تقدر تصرف اليوم</h2>
+        <p class="lead">رقم واحد محسوب من دخلك وبنودك والأيام الباقية في الشهر. وإذا زاد الصرف في بند، ينقص المتاح على طول.</p>
+      </div>
+      <img src="images/money.webp" width="2400" height="1400" alt="صفحة المال: المتاح يومياً، والدخل والمصروف، وتقسيم الدخل على البنود" loading="lazy" />
+    </section>
+
+    <section class="feature phones">
+      <div>
+        <h2>يتثبّت على جوالك ويشتغل بدون إنترنت</h2>
+        <p class="lead">بياناتك تبقى على جهازك. وإذا تبيها على أكثر من جهاز، تزامنها عبر حسابك أنت في GitHub بدون سيرفر في النص.</p>
+      </div>
+      <div class="phone-row">
+        <img src="images/phone-home.webp" width="780" height="1688" alt="الرئيسية على الجوال بالوضع الداكن، وفيها الميزان مايل لكفّة الشغل" loading="lazy" />
+        <img src="images/phone-plans.webp" width="780" height="1688" alt="صفحة المشاريع على الجوال بالوضع الفاتح" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="build" id="build">
+      <h2>كيف انبنى</h2>
+      <dl>
+        <div><dt>بدون مكتبات</dt><dd>HTML و CSS و JavaScript فقط. التطبيق كامل 40 كيلوبايت مضغوط، وما يحتاج خطوة بناء.</dd></div>
+        <div><dt>ميزان بفيزياء</dt><dd>الكفّات تتحرك بمحاكاة نابض مخمّد، فكل وزن ينزل يهزّها على قده. مرسوم بـ SVG، وإذا كان جهازك يقلل الحركة يثبت مباشرة.</dd></div>
+        <div><dt>منطق مفصول ومختبر</dt><dd>حساب الميزان والميزانية وفهم النص في ملف واحد بدون واجهة، وعليه 18 اختبار تشتغل مع كل تعديل.</dd></div>
+        <div><dt>عربي من الأساس</dt><dd>الاتجاه والجمع والتواريخ والأرقام العربية والهندية محسوبة من البداية، والتنقل كامل بالكيبورد.</dd></div>
+        <div><dt>مؤقت ما يتأخر</dt><dd>يحسب على وقت النهاية، فتبديل التبويب أو إغلاق الصفحة ما يضيّع الجلسة.</dd></div>
+        <div><dt>الحذف له تراجع</dt><dd>وأي نسخة قديمة أو مستوردة تتنظف قبل ما توصل للواجهة.</dd></div>
+      </dl>
+    </section>
+
+    <section class="closing">
+      <h2>صمّمه وبناه محمد</h2>
+      <p class="lead">إذا أعجبك الشغل وعندك فكرة أو فريق يحتاج مثله، حسابي في GitHub مفتوح.</p>
+      <div class="actions center"><a class="btn primary" href="https://github.com/Ma16q">حسابي في GitHub</a><a class="btn" href="https://github.com/Ma16q/Mizan-desk">كود المشروع</a></div>
+    </section>
+  </main>
+  <script type="module" src="js/about.js"></script>
+</body>
+</html>
