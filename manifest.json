@@ -2,20 +2,21 @@
   "id": "./index.html",
   "name": "ميزان",
   "short_name": "ميزان",
-  "description": "مهام وتركيز وعادات ومال في مكان واحد، وميزان يوريك يومك وين مايل.",
+  "description": "كل شي تنجزه ينزل وزنه في كفّة الشغل أو كفّة الحياة، وآخر اليوم تختمه.",
   "start_url": "./index.html",
   "display": "standalone",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#0b0d14",
-  "theme_color": "#0b0d14",
+  "background_color": "#11151e",
+  "theme_color": "#11151e",
   "icons": [
     { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "المشاريع", "url": "./index.html#plans" },
-    { "name": "المال والعادات", "url": "./index.html#life" }
+    { "name": "إضافة سريعة", "url": "./index.html#add" },
+    { "name": "المال", "url": "./index.html#life" },
+    { "name": "السجل", "url": "./index.html#record" }
   ]
 }

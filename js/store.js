@@ -1,12 +1,12 @@
 // State, persistence, undo and optional GitHub Gist sync.
-import { demoState, emptyState, normalizeState, toDateKey } from "./logic.js";
+import { demoState, emptyState, normalizeState, todayKey } from "./logic.js";
 
 export const isDemo = new URLSearchParams(location.search).has("demo");
 
 // The demo lives in its own keys in sessionStorage, so it can never touch real data.
 const storage = isDemo ? sessionStorage : localStorage;
 const KEYS = isDemo
-  ? { state: "mizan_demo", sync: "mizan_demo_sync", timer: "mizan_demo_timer" }
+  ? { state: "mizan_demo_v2", sync: "mizan_demo_sync", timer: "mizan_demo_timer_v2" }
   : { state: "mizan_desk_v3", sync: "mizan_desk_sync_v3", timer: "mizan_timer" };
 const GIST_FILE = "mizan-desk-data.json";
 
@@ -27,7 +27,7 @@ const listeners = new Set();
 function load() {
   const saved = read(KEYS.state);
   if (saved) return normalizeState(saved);
-  return isDemo ? demoState(toDateKey()) : emptyState();
+  return isDemo ? demoState(todayKey()) : emptyState();
 }
 
 const emit = () => listeners.forEach((fn) => fn());
@@ -42,8 +42,14 @@ function persist() {
 }
 
 export const store = {
+  /** Called when the browser refuses to save, usually because its storage is full. */
+  onSaveFailed() {},
+
   get state() {
     return state;
+  },
+  get canUndo() {
+    return undoPoint !== null;
   },
   get sync() {
     return sync;
@@ -57,7 +63,7 @@ export const store = {
     undoPoint = undoable ? JSON.stringify(state) : null;
     mutate(state);
     state.updatedAt = new Date().toISOString();
-    persist();
+    if (!persist()) this.onSaveFailed();
     if (syncReady() && sync.autoSync) {
       clearTimeout(pushTimer);
       pushTimer = setTimeout(() => push().catch(() => {}), 2000);
@@ -94,6 +100,7 @@ export const store = {
 addEventListener("storage", (e) => {
   if (e.key !== KEYS.state || !e.newValue) return;
   state = load();
+  undoPoint = null; // it describes a state that is no longer the latest
   emit();
 });
 

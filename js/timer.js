@@ -40,8 +40,9 @@ export const timer = {
     if (t.running && t.endsAt <= Date.now()) finish();
     else loop();
   },
-  choose(minutes, isBreak) {
+  choose(minutes, isBreak, { start = false } = {}) {
     t = { ...t, minutes, isBreak, running: false, leftMs: minutes * 60000 };
+    if (start) return this.toggle();
     save();
     loop();
   },
@@ -51,10 +52,13 @@ export const timer = {
     save();
     loop();
   },
-  reset() {
+  /** Ends early. Returns the minutes that were actually spent, so stopping at 20 of 25 is not a loss. */
+  finish() {
+    const minutes = Math.round(t.minutes - leftMs() / 60000);
     t = { ...t, running: false, leftMs: t.minutes * 60000 };
     save();
     loop();
+    return minutes;
   },
   focusOn(taskId) {
     if (t.isBreak) t = { ...t, isBreak: false, running: false, minutes: 25, leftMs: 25 * 60000 };
@@ -66,22 +70,3 @@ export const timer = {
 };
 
 export const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-
-export function chime() {
-  try {
-    const ctx = new AudioContext();
-    [440, 554.37, 659.25].forEach((freq, i) => {
-      const at = ctx.currentTime + i * 0.16;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.08, at);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.6);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(at);
-      osc.stop(at + 0.62);
-    });
-  } catch {
-    // No audio device or autoplay blocked: the toast still says the session ended.
-  }
-}

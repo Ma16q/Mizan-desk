@@ -1,109 +1,139 @@
-// Quick capture: one line in, a live preview of what will be saved, plus matching commands.
-import { CATEGORIES, addDays, parseCapture, toDateKey } from "./logic.js";
+// Quick capture: one line in, and right under it what will be saved, with every guess changeable before it is.
+import { CATEGORIES, ENERGIES, addDays, parseCapture, plain, todayKey } from "./logic.js";
 import { icon } from "./icons.js";
 import { store } from "./store.js";
-import { esc, money } from "./views.js";
+import { areaOptions, dayName, duration, esc, money, options } from "./views/parts.js";
 
-const dialog = document.getElementById("capture");
-const input = dialog.querySelector("input");
-const listEl = dialog.querySelector("[role=listbox]");
-let commands = [];
-let save = () => {};
-let rows = [];
-let active = 0;
+const EXAMPLES = ["قهوة 18", "مذاكرة الشبكات بكرة ساعة ونص", "مشي نص ساعة", "فكرة: تطبيق وصفات"];
 
-const EXAMPLES = ["قهوة 18 ريال", "مذاكرة الشبكات بكرة 50 دقيقة", "فكرة: تطبيق وصفات", "ريلز 15"];
+const select = (name, label, html) => `<select name="${name}" aria-label="${label}">${html}</select>`;
 
-function describe(item) {
-  const { state } = store;
+function readout(item) {
+  const today = todayKey();
   switch (item.type) {
     case "idea":
-      return { icon: "bulb", title: item.title, meta: "لبنك الأفكار" };
+      return "<span>تنحفظ في بنك الأفكار</span>";
     case "reels":
-      return { icon: "phone", title: `${item.minutes} دقيقة ريلز`, meta: "تنضاف لليوم" };
+      return `<span>${item.minutes} دقيقة تنضاف لريلز اليوم</span>`;
     case "income":
-      return { icon: "income", title: item.title, meta: `دخل ${money(item.amount)} ر.س` };
+      return `<span>دخل <b>${money(item.amount)}</b> ر.س</span>`;
     case "expense":
-      return { icon: "wallet", title: item.title, meta: `مصروف ${money(item.amount)} ر.س من ${state.budget.find((b) => b.id === item.bucket).name}` };
-    default:
-      return {
-        icon: "list",
-        title: item.title,
-        meta: `مهمة ${item.date === addDays(toDateKey(), 1) ? "بكرة" : "اليوم"}، ${CATEGORIES[item.category].label}، ${item.estMin} دقيقة`,
-      };
+      return `<span>مصروف <b>${item.amount.toLocaleString("en-US")}</b> ر.س من</span>${select("bucket", "البند", options(store.state.budget.map((b) => [b.id, b.name]), item.bucket))}`;
+    default: {
+      const days = [...new Set([today, addDays(today, 1), addDays(today, 2), item.date])].sort();
+      return `<span><i class="dot ${CATEGORIES[item.category].side}"></i>مهمة</span>
+        ${select("date", "اليوم", options(days.map((d) => [d, dayName(d, today)]), item.date))}
+        ${select("category", "المجال", areaOptions(item.category))}
+        ${select("energy", "الوزن", options(Object.entries(ENERGIES).map(([k, e]) => [k, e.label]), item.energy))}
+        <span>${duration(item.estMin)}</span>`;
+    }
   }
 }
 
-function build() {
-  const text = input.value.trim();
-  const item = parseCapture(text, { today: toDateKey(), budget: store.state.budget });
-  const matches = commands.filter((c) => !text || c.title.includes(text));
-  rows = [
-    ...(item ? [{ ...describe(item), hint: "إضافة", run: () => save(item) }] : []),
-    ...matches.map((c) => ({ ...c, meta: "" })),
-  ];
-  active = 0;
-  draw();
-}
+/**
+ * The capture line as an element that can live in a page or in a dialog.
+ * @param save gets the item and the parts the user corrected by hand, so those can be remembered
+ * @param day the day a task goes to when the line does not say
+ */
+export function createCapture({ save, day = todayKey, onChange = () => {} }) {
+  const el = document.createElement("form");
+  el.className = "capture";
+  el.innerHTML = `
+    <div class="capture-line">${icon("plus")}<input name="text" placeholder="اكتب مهمة، مصروف، أو فكرة" aria-label="إضافة سريعة" autocomplete="off" enterkeyhint="done" /><button class="btn primary square" aria-label="إضافة" hidden>${icon("enter")}</button></div>
+    <div class="capture-read" aria-live="polite" hidden></div>`;
+  const input = el.elements.text;
+  const button = el.querySelector("button");
+  const out = el.querySelector(".capture-read");
+  let fixed = {};
 
-function draw() {
-  const examples = input.value.trim()
-    ? ""
-    : `<div class="examples"><span class="meta">جرّب</span>${EXAMPLES.map((x) => `<button type="button" class="btn small" data-example="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
-  listEl.innerHTML =
-    examples +
-    rows
-      .map(
-        (r, i) => `
-      <div id="cap-${i}" role="option" aria-selected="${i === active}" class="option" data-i="${i}">
-        ${icon(r.icon)}<span class="row-main"><bdi>${esc(r.title)}</bdi>${r.meta ? `<small>${esc(r.meta)}</small>` : ""}</span>${r.hint ? `<kbd>${r.hint} ↵</kbd>` : ""}
-      </div>`
-      )
-      .join("");
-  input.setAttribute("aria-activedescendant", rows.length ? `cap-${active}` : "");
-  listEl.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
-}
-
-function run(i) {
-  const row = rows[i];
-  if (!row) return;
-  dialog.close();
-  row.run();
-}
-
-input.addEventListener("input", build);
-input.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.isComposing) {
-    e.preventDefault();
-    run(active);
+  function read() {
+    const { budget, learned } = store.state;
+    const item = parseCapture(input.value, { today: todayKey(), day: day(), budget, learned });
+    return item && { ...item, ...Object.fromEntries(Object.entries(fixed).filter(([k]) => k in item)) };
   }
-  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && rows.length) {
-    e.preventDefault();
-    active = (active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+
+  function draw() {
+    const item = read();
+    button.hidden = out.hidden = !item;
+    out.innerHTML = item ? readout(item) : "";
+    onChange(input.value);
+  }
+
+  function set(text) {
+    input.value = text;
+    fixed = {};
     draw();
   }
-});
 
-dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) return dialog.close();
-  const example = e.target.closest("[data-example]");
-  if (example) {
-    input.value = example.dataset.example;
-    input.focus();
-    return build();
-  }
-  const option = e.target.closest("[data-i]");
-  if (option) run(Number(option.dataset.i));
-});
+  input.addEventListener("input", () => {
+    if (!input.value.trim()) fixed = {};
+    draw();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !input.value || el.closest("dialog")) return;
+    set("");
+  });
+  out.addEventListener("change", (e) => {
+    fixed[e.target.name] = e.target.value;
+    draw();
+    el.elements[e.target.name]?.focus();
+  });
+  el.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const item = read();
+    if (!item) return input.focus();
+    const corrected = fixed;
+    set("");
+    save(item, corrected);
+  });
 
-export function setupCapture(options) {
-  commands = options.commands;
-  save = options.save;
+  return { el, input, set };
 }
 
-export function openCapture() {
-  if (document.querySelector("dialog[open]")) return;
-  input.value = "";
-  build();
-  dialog.showModal();
+/** The same line in a dialog, reachable from every page, with the app's commands under it. */
+export function setupPalette({ save, commands, day }) {
+  const dialog = document.getElementById("capture");
+  const list = document.createElement("div");
+  list.className = "commands";
+
+  const capture = createCapture({
+    day,
+    save(item, corrected) {
+      dialog.close();
+      save(item, corrected);
+    },
+    onChange(text) {
+      const shown = commands.map((c, i) => ({ ...c, i })).filter((c) => !text || plain(c.title).includes(plain(text)));
+      list.innerHTML =
+        (text ? "" : `<div class="chips">${EXAMPLES.map((x) => `<button type="button" class="chip" data-example="${esc(x)}">${esc(x)}</button>`).join("")}</div>`) +
+        shown.map((c) => `<button type="button" class="command" data-command="${c.i}">${icon(c.icon)}${c.title}</button>`).join("");
+    },
+  });
+  dialog.append(capture.el, list);
+
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) return dialog.close();
+    const { example, command } = e.target.closest("[data-example], [data-command]")?.dataset || {};
+    if (example) {
+      capture.set(example);
+      capture.input.focus();
+    }
+    if (command) {
+      dialog.close();
+      commands[command].run();
+    }
+  });
+  dialog.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step || e.target.tagName === "SELECT") return;
+    e.preventDefault();
+    const stops = [capture.input, ...list.querySelectorAll("[data-command]")];
+    stops[(stops.indexOf(document.activeElement) + step + stops.length) % stops.length].focus();
+  });
+
+  return (text = "") => {
+    if (document.querySelector("dialog[open]")) return;
+    capture.set(text);
+    dialog.showModal();
+  };
 }

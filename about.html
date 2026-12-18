@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ميزان، شوف يومك وين مايل</title>
-  <meta name="description" content="تطبيق عربي يحط كل شي تنجزه في كفّة الشغل أو كفّة الحياة. مبني بدون مكتبات ويشتغل بدون إنترنت." />
-  <meta name="theme-color" content="#0b0d14" />
+  <meta name="description" content="تطبيق عربي يحط كل شي تنجزه في كفّة الشغل أو كفّة الحياة، وآخر اليوم تختمه. مبني بدون مكتبات ويشتغل بدون إنترنت." />
+  <meta name="theme-color" content="#11151e" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ميزان، شوف يومك وين مايل" />
-  <meta property="og:description" content="كل شي تنجزه ينزل وزنه في كفّة الشغل أو كفّة الحياة." />
+  <meta property="og:description" content="كل شي تنجزه ينزل وزنه في كفّة الشغل أو كفّة الحياة، وآخر اليوم تختمه." />
   <meta property="og:url" content="https://ma16q.github.io/Mizan-desk/about.html" />
   <meta property="og:image" content="https://ma16q.github.io/Mizan-desk/images/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -16,28 +16,30 @@
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&family=Reem+Kufi:wght@600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="about.css" />
+  <script>if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "light";</script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./">
-      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-        <path d="M5 9H27M16 9V27M11 27H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-        <path d="M1.500 14H13.500A6 6 0 0 1 1.500 14Z" fill="var(--mint)"/><path d="M18.500 14H30.500A6 6 0 0 1 18.500 14Z" fill="var(--sky)"/>
-        <circle cx="16" cy="9" r="3.200" fill="var(--brass)"/>
+      <svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M16 9V27M11 27H21" />
+        <path class="logo-beam" d="M5 9H27" />
+        <path class="logo-life" d="M1.5 14H13.5A6 6 0 0 1 1.5 14Z" /><path class="logo-work" d="M18.5 14H30.5A6 6 0 0 1 18.5 14Z" />
+        <circle cx="16" cy="9" r="3.2" />
       </svg>
       <span>ميزان</span>
     </a>
-    <nav class="nav" aria-label="الصفحة"><a href="#capture">المميزات</a><a href="#build">كيف انبنى</a><a href="https://github.com/Ma16q/Mizan-desk">الكود</a></nav>
+    <nav class="nav" aria-label="الصفحة"><a href="#features">وش يسوي</a><a href="#identity">الهوية</a><a href="#build">كيف انبنى</a></nav>
     <div class="topbar-actions"><a class="btn small" href="index.html?demo">جرّبه</a></div>
   </header>
 
   <main class="about">
     <section class="hero">
       <div>
-        <h1>يومك له وزن</h1>
+        <h1>يومك له <mark>وزن</mark></h1>
         <p class="lead">كل شي تنجزه ينزل في كفّة الشغل أو كفّة الحياة. تشوف يومك وين مال، ووش الخطوة اللي توزنه.</p>
         <div class="actions">
           <a class="btn primary" href="index.html?demo">جرّبه ببيانات تجريبية</a>
@@ -47,53 +49,92 @@
       <div class="hero-scale">
         <div id="heroScale"></div>
         <p id="heroVerdict" class="verdict" role="status"></p>
-        <div class="weights" id="heroWeights">
+        <div class="pans-choices" id="heroWeights">
           <div role="group" aria-label="كفّة الحياة" data-side="life"></div>
           <div role="group" aria-label="كفّة الشغل" data-side="work"></div>
         </div>
       </div>
     </section>
 
-    <section class="feature" id="capture">
+    <section class="feature" id="features">
       <div>
         <h2>اكتبها بكلامك</h2>
-        <p class="lead">سطر واحد يكفي. ميزان يفهم إذا كانت مهمة أو مصروف أو فكرة، ويعرف اليوم والمدة والبند. جرّب هنا:</p>
+        <p class="lead">سطر واحد يكفي. يعرف إذا كانت مهمة أو مصروف أو فكرة، ويفهم «نص ساعة» و«الخميس». وإذا صححت له مرة، يتذكرها.</p>
       </div>
-      <div class="try card">
-        <input class="input" id="tryInput" value="قهوة 18 ريال" aria-label="اكتب أي شي" autocomplete="off" />
+      <div class="sheet try">
+        <input class="input" id="tryInput" value="قهوة 18" aria-label="اكتب أي شي" autocomplete="off" />
         <dl id="tryResult" aria-live="polite"></dl>
-        <div class="examples" id="tryExamples"></div>
+        <div class="chips" id="tryExamples"></div>
       </div>
     </section>
 
-    <section class="feature wide">
+    <section class="feature" id="seal">
       <div>
-        <h2>تعرف كم تقدر تصرف اليوم</h2>
-        <p class="lead">رقم واحد محسوب من دخلك وبنودك والأيام الباقية في الشهر. وإذا زاد الصرف في بند، ينقص المتاح على طول.</p>
+        <h2>اختم يومك</h2>
+        <p class="lead">آخر اليوم ينزل ختم مرسوم من أوزانك: كل خرزة زرقاء شغل، وكل خرزة خضراء حياة، والخطوط اللي داخلها تركيزك. اليوم الممتلئ المتوازن ختمه ذهبي.</p>
+        <div class="lab" id="sealLab"></div>
       </div>
-      <img src="images/money.webp" width="2400" height="1400" alt="صفحة المال: المتاح يومياً، والدخل والمصروف، وتقسيم الدخل على البنود" loading="lazy" />
+      <div class="struck-here">
+        <div class="medal" id="labSeal"></div>
+        <p class="verdict" id="labGrade" role="status"></p>
+      </div>
+    </section>
+    <div class="month-strip" id="monthStrip" role="img" aria-label="أختام شهر كامل من النسخة التجريبية"></div>
+
+    <section class="feature" id="money">
+      <div>
+        <h2>قسّم دخلك بسحبة</h2>
+        <p class="lead">اسحب النحاس بين البنود، والمجموع يبقى 100 دايم. وكل يوم يعطيك التطبيق رقم واحد: كم باقي لك اليوم.</p>
+      </div>
+      <div class="sheet"><div class="block" id="moneyLab"></div></div>
     </section>
 
-    <section class="feature phones">
-      <div>
-        <h2>يتثبّت على جوالك ويشتغل بدون إنترنت</h2>
-        <p class="lead">بياناتك تبقى على جهازك. وإذا تبيها على أكثر من جهاز، تزامنها عبر حسابك أنت في GitHub بدون سيرفر في النص.</p>
-      </div>
+    <section class="phones">
+      <h2>لليوم كامل، وفي جيبك</h2>
+      <p class="lead">يتثبّت على جوالك ويشتغل بدون إنترنت. بياناتك تبقى على جهازك، وإذا تبيها على أكثر من جهاز تزامنها عبر حسابك أنت في GitHub.</p>
       <div class="phone-row">
-        <img src="images/phone-home.webp" width="780" height="1688" alt="الرئيسية على الجوال بالوضع الداكن، وفيها الميزان مايل لكفّة الشغل" loading="lazy" />
-        <img src="images/phone-plans.webp" width="780" height="1688" alt="صفحة المشاريع على الجوال بالوضع الفاتح" loading="lazy" />
+        <img src="images/phone-day.webp" width="780" height="1688" alt="صفحة اليوم على الجوال: الميزان مايل لكفّة الشغل وتحته المهام" loading="lazy" />
+        <img src="images/phone-money.webp" width="780" height="1688" alt="صفحة المال على الجوال: باقي لك اليوم، وتقسيم الدخل" loading="lazy" />
+        <img src="images/phone-record.webp" width="780" height="1688" alt="السجل على الجوال: أختام الشهر ذهبية وفضية ونحاسية" loading="lazy" />
       </div>
+    </section>
+
+    <section class="identity" id="identity">
+      <h2>هوية من ثلاث قطع</h2>
+      <p class="lead">كل شي له معنى على الشاشة يجي بواحد من ثلاث أشكال، ونفسها تتكرر من القائمة للكفّة للختم.</p>
+      <div class="atoms">
+        <div>
+          <div class="atom" aria-hidden="true"><span class="weight life w1"><i></i></span><span class="weight work w2"><i></i></span><span class="weight life w3"><i></i></span></div>
+          <h3>الوزن</h3>
+          <p>قرص على قد ثقل الشي. نفسه في القائمة، وفي الكفّة، وخرزة في الختم.</p>
+        </div>
+        <div>
+          <div class="atom" aria-hidden="true"><div class="meter"><i style="width:62%"></i></div></div>
+          <h3>التدريج</h3>
+          <p>أي شي ينقاس يجي على مسطرة: الهدف، والميزانية، والوقت، وشهر العادة.</p>
+        </div>
+        <div>
+          <div class="atom" aria-hidden="true"><span class="pointer"></span></div>
+          <h3>المؤشر</h3>
+          <p>النحاسي يعني «أنت هنا»: الصفحة، واليوم، والمهمة الجاية.</p>
+        </div>
+      </div>
+      <ul class="swatches">
+        <li class="work"><i></i><b>سماوي</b><span>الشغل وبس</span></li>
+        <li class="life"><i></i><b>نعناعي</b><span>الحياة وبس</span></li>
+        <li><i></i><b>نحاسي</b><span>المؤشر والفلوس</span></li>
+      </ul>
     </section>
 
     <section class="build" id="build">
       <h2>كيف انبنى</h2>
       <dl>
-        <div><dt>بدون مكتبات</dt><dd>HTML و CSS و JavaScript فقط. التطبيق كامل 40 كيلوبايت مضغوط، وما يحتاج خطوة بناء.</dd></div>
-        <div><dt>ميزان بفيزياء</dt><dd>الكفّات تتحرك بمحاكاة نابض مخمّد، فكل وزن ينزل يهزّها على قده. مرسوم بـ SVG، وإذا كان جهازك يقلل الحركة يثبت مباشرة.</dd></div>
-        <div><dt>منطق مفصول ومختبر</dt><dd>حساب الميزان والميزانية وفهم النص في ملف واحد بدون واجهة، وعليه 18 اختبار تشتغل مع كل تعديل.</dd></div>
-        <div><dt>عربي من الأساس</dt><dd>الاتجاه والجمع والتواريخ والأرقام العربية والهندية محسوبة من البداية، والتنقل كامل بالكيبورد.</dd></div>
-        <div><dt>مؤقت ما يتأخر</dt><dd>يحسب على وقت النهاية، فتبديل التبويب أو إغلاق الصفحة ما يضيّع الجلسة.</dd></div>
-        <div><dt>الحذف له تراجع</dt><dd>وأي نسخة قديمة أو مستوردة تتنظف قبل ما توصل للواجهة.</dd></div>
+        <div><dt>بدون مكتبات</dt><dd>HTML و CSS و JavaScript فقط، وبدون خطوة بناء. التطبيق كامل أقل من 80 كيلوبايت مضغوط.</dd></div>
+        <div><dt>ميزان بفيزياء</dt><dd>الكفّات تتحرك بمحاكاة نابض مخمّد، فكل وزن ينزل يهزّها على قده. والصوت مركّب في المتصفح، بدون أي ملف صوت.</dd></div>
+        <div><dt>منطق مفصول ومختبر</dt><dd>الميزان والميزانية والختم وفهم النص في ملف واحد بدون واجهة، وعليه 35 اختبار تشتغل مع كل تعديل.</dd></div>
+        <div><dt>عربي من الأساس</dt><dd>الاتجاه والجمع والهجري والأرقام العربية والهندية محسوبة من البداية، والتنقل كامل بالكيبورد.</dd></div>
+        <div><dt>يحترم يومك الحقيقي</dt><dd>اليوم ينتهي 4 الفجر مو 12، والمؤقت يحسب على وقت النهاية فما يضيّع جلسة لو قفلت الصفحة.</dd></div>
+        <div><dt>ما يضيع منه شي</dt><dd>الحذف له تراجع، وأي نسخة قديمة أو مستوردة تتنظف قبل ما توصل للواجهة.</dd></div>
       </dl>
     </section>
 
