@@ -157,14 +157,11 @@ function route() {
   }
   const first = !root.firstElementChild;
   if (!first && view === ui.view) return;
-  const swap = () => {
-    Object.assign(ui, { view, editHabits: false });
-    render({ entering: true });
-    scrollTo(0, 0);
-  };
-  if (first || calm() || document.hidden || !document.startViewTransition) return swap();
-  // The page still changes when the browser skips the animation, so a skip is not an error.
-  document.startViewTransition(swap).ready.catch(() => {});
+  Object.assign(ui, { view, editHabits: false });
+  render({ entering: true });
+  scrollTo(0, 0);
+  // Not a view transition: those freeze the page and swallow a quick second tap.
+  if (!first && !calm()) root.animate({ opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
 }
 
 // ---------------- Toast ----------------

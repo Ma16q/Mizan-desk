@@ -37,7 +37,7 @@ function head(state, day, ctx) {
   return `
     <header class="day-head">
       <div>
-        <p class="meta"><span>${longDate(day)}</span><span>${hijri(day)}</span>${day === today ? "" : `<button class="link" data-act="pick-day" data-id="${today}">ارجع لليوم</button>`}</p>
+        <p class="meta"><span>${longDate(day)}</span><span>${hijri(day)}</span></p>
         <h1>${title}</h1>
         ${note ? `<p class="lead">${note}</p>` : ""}
       </div>
@@ -59,6 +59,7 @@ function stand(state, day, { today, sound }) {
         <button class="icon-btn" data-act="explain" aria-label="كيف ينحسب الميزان" title="كيف ينحسب الميزان">${icon("info")}</button>
         <button class="icon-btn" data-act="sound" aria-pressed="${sound}" aria-label="صوت الوزن" title="صوت الوزن">${icon(sound ? "sound" : "mute")}</button>
       </div>
+      ${day === today ? "" : `<button id="toToday" class="to-today" data-act="pick-day" data-id="${today}">ارجع لليوم</button>`}
       <div id="scaleMount"></div>
       <div class="pans">${side("life", "الحياة")}${side("work", "الشغل")}</div>
       ${week(state, day, today)}

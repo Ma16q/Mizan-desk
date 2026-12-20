@@ -254,12 +254,8 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .pill.paused i { background: none; border: 2px solid var(--f); }
 .tabbar { display: none; }
 
-#app { max-width: 1248px; margin-inline: auto; padding: 32px 24px 96px; view-transition-name: page; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-old(page) { animation: leave 80ms ease-out both; }
-::view-transition-new(page) { animation: rise 200ms var(--ease) both; }
+#app { max-width: 1248px; margin-inline: auto; padding: 32px 24px 96px; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@keyframes leave { to { opacity: 0; } }
 
 .page-head { padding-block: 8px 24px; }
 .page-head .lead { font-size: 16px; }
@@ -354,6 +350,10 @@ p.outlook { gap: 6px; }
 /* The scale stands on the week, which is also how you move between days. */
 .week { display: grid; grid-template-columns: 32px repeat(7, 1fr) 32px; align-items: center; height: 80px; border-block-start: 2px solid var(--line-strong); background: repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px calc((100% - 1px) / 40)) top / 100% 5px no-repeat; }
 .week .icon-btn { width: 32px; height: 48px; }
+/* Above the arm and out of the flow, so it comes and goes without moving anything. */
+.to-today { position: absolute; inset-block-start: -10px; inset-inline-start: 32px; z-index: 1; height: 28px; padding-inline: 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--brass); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.to-today:hover { border-color: var(--brass-fill); }
+.to-today::before { content: ""; position: absolute; inset: -8px -6px; }
 .week-day { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; height: 78px; border-radius: 8px; color: var(--text-3); }
 .week-day small { font-size: 12px; white-space: nowrap; }
 .week-day:hover, .week-day.selected { color: var(--text); }
@@ -584,7 +584,7 @@ dialog::backdrop { background: rgb(8 10 16 / 0.6); }
   .day-head .lead, .page-head .lead { font-size: 15px; }
   .stamp { width: 84px; height: 84px; }
   .socket { font-size: 12px; }
-  .stand { max-width: 400px; margin-block-start: -4px; }
+  .stand { max-width: 400px; margin-block-start: 12px; }
   .pans { inset-block-end: 75px; }
   .pans b { font-size: 24px; }
   .pans span, .pans small { font-size: 13px; }
@@ -644,5 +644,5 @@ dialog::backdrop { background: rgb(8 10 16 / 0.6); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
